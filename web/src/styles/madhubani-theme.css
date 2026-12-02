@@ -1,0 +1,533 @@
+/**
+ * North Bihar Now — Madhubani / Mithila painting theme
+ * Bold black outlines, natural dye palette, kohbar frames, sun–fish–peacock motifs.
+ */
+
+:root {
+  --md-line: #141414;
+  --md-wall: #f0dcc0;
+  --md-cream: #fdf6e3;
+  --md-paper: #fffdf8;
+  --md-orange: #ea580c;
+  --md-orange-deep: #9a3412;
+  --md-red: #ea580c;
+  --md-red-deep: #9a3412;
+  --md-blue: #1e4a7a;
+  --md-yellow: #e8a317;
+  --md-green: #2d6a4f;
+  --md-orange: #e85d04;
+  --md-frame: 3px solid var(--md-line);
+  --md-shadow: 3px 3px 0 var(--md-line);
+}
+
+html.dark {
+  --md-line: #e7e5e4;
+  --md-wall: #1c1917;
+  --md-cream: #292524;
+  --md-paper: #1c1917;
+  --md-shadow: 3px 3px 0 #44403c;
+}
+
+/* ─── Wall canvas (mud + rice-paste base) ─── */
+.madhubani-wall {
+  background-color: var(--md-wall);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23141414' stroke-width='0.6' opacity='0.07'%3E%3Crect x='20' y='20' width='120' height='120'/%3E%3Crect x='36' y='36' width='88' height='88'/%3E%3Ccircle cx='80' cy='80' r='10'/%3E%3Cpath d='M80 56v8M80 96v8M56 80h8M96 80h8'/%3E%3C/g%3E%3Ccircle cx='24' cy='24' r='2' fill='%23C41E3A' opacity='0.12'/%3E%3Ccircle cx='136' cy='136' r='2' fill='%231E4A7A' opacity='0.12'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+html.dark.madhubani-wall {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23fafaf9' stroke-width='0.5' opacity='0.06'%3E%3Crect x='20' y='20' width='120' height='120'/%3E%3Crect x='36' y='36' width='88' height='88'/%3E%3Ccircle cx='80' cy='80' r='10'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ─── Site shell — full viewport width ─── */
+.madhubani-site-frame {
+  width: 100%;
+  max-width: none;
+  min-height: 100dvh;
+  margin: 0;
+  border: none;
+  background: var(--md-paper);
+  box-shadow: none;
+}
+
+/* Fish border strip (top of page) */
+.madhubani-site-frame::before {
+  content: "";
+  display: block;
+  height: 28px;
+  background-color: var(--md-cream);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='28' viewBox='0 0 120 28'%3E%3Cg fill='%231E4A7A' stroke='%23141414' stroke-width='0.7'%3E%3Cellipse cx='20' cy='14' rx='10' ry='5'/%3E%3Cpath d='M30 14h6l4-4v8l-4-4z'/%3E%3Cellipse cx='60' cy='14' rx='10' ry='5'/%3E%3Cpath d='M70 14h6l4-4v8l-4-4z'/%3E%3Cellipse cx='100' cy='14' rx='10' ry='5'/%3E%3Cpath d='M110 14h6l4-4v8l-4-4z'/%3E%3C/g%3E%3Cpath d='M0 2h120M0 26h120' stroke='%23141414' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 120px 28px;
+  border-bottom: 2px solid var(--md-line);
+}
+
+html.dark .madhubani-site-frame::before {
+  background-color: var(--md-cream);
+  opacity: 0.95;
+}
+
+/* ─── Five-pigment stripe ─── */
+.madhubani-stripe,
+.mithila-stripe {
+  height: 6px;
+  width: 100%;
+  border-bottom: 2px solid var(--md-line);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--md-red) 0 18px,
+    var(--md-orange) 18px 36px,
+    var(--md-yellow) 36px 54px,
+    var(--md-green) 54px 72px,
+    var(--md-blue) 72px 90px
+  );
+}
+
+/* ─── Main content area ─── */
+.madhubani-main,
+.mithila-main-panel {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  padding: 1rem 1rem 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .madhubani-main,
+  .mithila-main-panel {
+    padding: 1.25rem 1.5rem 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .madhubani-main,
+  .mithila-main-panel {
+    padding: 1.5rem 2rem 2.5rem;
+  }
+}
+
+/* Full-width page gutters — no max-width cap */
+.site-container {
+  width: 100%;
+  max-width: none;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  box-sizing: border-box;
+}
+
+@media (min-width: 640px) {
+  .site-container {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .site-container {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
+/* ─── Header — painted bar ─── */
+.madhubani-header {
+  background: var(--md-cream);
+  border-bottom: var(--md-frame);
+}
+
+.madhubani-header__bar {
+  border-bottom: 2px solid var(--md-line);
+}
+
+.madhubani-header__nav {
+  background: var(--md-paper);
+  border-bottom: 2px solid var(--md-line);
+}
+
+.madhubani-nav-active,
+.mithila-nav-active {
+  color: var(--md-red) !important;
+  font-weight: 700;
+  background: linear-gradient(
+    to top,
+    rgba(196, 30, 58, 0.12),
+    transparent 70%
+  );
+  border-bottom: 3px solid var(--md-line);
+  box-shadow: inset 0 -2px 0 var(--md-yellow);
+}
+
+html.dark .madhubani-nav-active,
+html.dark .mithila-nav-active {
+  color: #fdba74 !important;
+}
+
+/* ─── Painted panels (cards, widgets) ─── */
+.madhubani-panel,
+.mithila-surface {
+  position: relative;
+  background: var(--md-paper) !important;
+  border: var(--md-frame) !important;
+  border-radius: 0 !important;
+  box-shadow: var(--md-shadow);
+  padding: calc(10px + 0.75rem) 1rem 1rem;
+  overflow: hidden;
+}
+
+.madhubani-panel::before,
+.mithila-surface::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--md-orange) 0 16px,
+    var(--md-yellow) 16px 32px,
+    var(--md-blue) 32px 48px,
+    var(--md-green) 48px 64px
+  );
+  border-bottom: 2px solid var(--md-line);
+  pointer-events: none;
+}
+
+/* No corner dot — avoids misalignment in widgets */
+.madhubani-panel::after,
+.mithila-surface::after {
+  display: none;
+}
+
+/* ─── Vision hero — home & culture ─── */
+.madhubani-vision-hero {
+  border: var(--md-frame);
+  box-shadow: var(--md-shadow);
+  background: var(--md-paper);
+  overflow: hidden;
+}
+
+.madhubani-vision-hero__band {
+  height: 8px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--md-red) 0 20px,
+    var(--md-orange) 20px 40px,
+    var(--md-yellow) 40px 60px,
+    var(--md-green) 60px 80px,
+    var(--md-blue) 80px 100px
+  );
+  border-bottom: 2px solid var(--md-line);
+}
+
+.madhubani-vision-hero__body {
+  position: relative;
+  padding: 1.25rem 1.25rem 1.5rem;
+  background: linear-gradient(
+    145deg,
+    rgba(30, 74, 122, 0.08) 0%,
+    rgba(196, 30, 58, 0.06) 45%,
+    rgba(232, 163, 23, 0.08) 100%
+  );
+}
+
+html.dark .madhubani-vision-hero__body {
+  background: linear-gradient(
+    145deg,
+    rgba(30, 74, 122, 0.25) 0%,
+    rgba(127, 29, 29, 0.2) 50%,
+    rgba(120, 53, 15, 0.15) 100%
+  );
+}
+
+.madhubani-vision-hero__motif {
+  position: absolute;
+  right: 0.75rem;
+  top: 0.75rem;
+  width: 72px;
+  height: 72px;
+  opacity: 0.35;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Ccircle cx='36' cy='28' r='12' fill='%23E8A317' stroke='%23141414' stroke-width='1.5'/%3E%3Cpath d='M36 10v6M36 42v6M18 28h6M48 28h6' stroke='%23141414' stroke-width='1.2'/%3E%3Cpath d='M12 52 Q24 44 36 48 T60 52' fill='none' stroke='%232D6A4F' stroke-width='2'/%3E%3Cpath d='M16 58 Q28 52 36 54 T56 58' fill='none' stroke='%231E4A7A' stroke-width='1.5'/%3E%3C/svg%3E")
+    no-repeat center;
+  pointer-events: none;
+}
+
+.madhubani-vision-hero__title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--md-blue);
+}
+
+html.dark .madhubani-vision-hero__title {
+  color: #fcd34d;
+}
+
+.madhubani-vision-hero__text {
+  margin-top: 0.625rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+  max-width: 42rem;
+}
+
+.madhubani-vision-pillars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  list-style: none;
+  padding: 0;
+}
+
+.madhubani-vision-pillars li {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.35rem 0.75rem;
+  border: 2px solid var(--md-line);
+  background: var(--md-cream);
+  color: var(--md-blue);
+  box-shadow: 2px 2px 0 var(--md-line);
+}
+
+html.dark .madhubani-vision-pillars li {
+  color: #fde68a;
+}
+
+.madhubani-vision-pillars li:nth-child(2) {
+  background: rgba(234, 88, 12, 0.15);
+  color: var(--md-orange);
+}
+
+.madhubani-vision-pillars li:nth-child(3) {
+  background: rgba(45, 106, 79, 0.12);
+  color: var(--md-green);
+}
+
+/* ─── Section headings ─── */
+.madhubani-section-title,
+.mithila-section-heading__text {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--md-blue);
+  padding-bottom: 0.25rem;
+  border-bottom: 3px solid var(--md-line);
+  box-shadow: inset 0 -4px 0 var(--md-yellow);
+  display: inline-block;
+}
+
+html.dark .madhubani-section-title,
+html.dark .mithila-section-heading__text {
+  color: #fcd34d;
+}
+
+.mithila-section-heading {
+  margin-bottom: 0.75rem;
+}
+
+.mithila-section-heading__line {
+  display: none;
+}
+
+/* ─── Buttons — painted fill ─── */
+.madhubani-wall .btn-brand {
+  border: 2px solid var(--md-line);
+  box-shadow: 3px 3px 0 var(--md-line);
+  border-radius: 0;
+  font-weight: 700;
+}
+
+.madhubani-wall .btn-brand:hover {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--md-line);
+}
+
+.madhubani-wall .btn-brand-outline {
+  border: 2px solid var(--md-line);
+  box-shadow: 3px 3px 0 var(--md-line);
+  border-radius: 0;
+}
+
+/* ─── Hero news banner ─── */
+.madhubani-wall .bg-hero-mithila {
+  border: var(--md-frame);
+  box-shadow: var(--md-shadow);
+  border-radius: 0 !important;
+}
+
+/* ─── Footer ─── */
+.madhubani-footer {
+  border-top: var(--md-frame);
+  background: var(--md-orange-deep);
+  color: #fff7ed;
+}
+
+.madhubani-footer .madhubani-stripe {
+  border-bottom: none;
+}
+
+/* ─── Digital Museum ─── */
+.museum-hero__body {
+  background: linear-gradient(
+    145deg,
+    rgba(30, 74, 122, 0.12) 0%,
+    rgba(120, 53, 15, 0.08) 40%,
+    rgba(196, 30, 58, 0.06) 100%
+  );
+}
+
+html.dark .museum-hero__body {
+  background: linear-gradient(
+    145deg,
+    rgba(30, 74, 122, 0.3) 0%,
+    rgba(120, 53, 15, 0.22) 50%,
+    rgba(127, 29, 29, 0.18) 100%
+  );
+}
+
+.museum-exhibit-card {
+  padding: 0;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.museum-exhibit-card:hover {
+  box-shadow: 0 12px 28px rgba(28, 25, 23, 0.12);
+}
+
+.museum-exhibit-card--featured {
+  border-color: rgba(196, 30, 58, 0.35);
+  background: linear-gradient(
+    160deg,
+    rgba(253, 246, 227, 0.95) 0%,
+    rgba(255, 255, 255, 0.98) 100%
+  );
+}
+
+html.dark .museum-exhibit-card--featured {
+  background: linear-gradient(
+    160deg,
+    rgba(41, 37, 36, 0.95) 0%,
+    rgba(28, 25, 23, 0.98) 100%
+  );
+  border-color: rgba(251, 191, 36, 0.25);
+}
+
+.museum-gallery-pill {
+  display: inline-block;
+  border-radius: 9999px;
+  border: 1px solid rgba(120, 53, 15, 0.25);
+  background: rgba(253, 246, 227, 0.8);
+  padding: 0.125rem 0.5rem;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--md-earth);
+}
+
+html.dark .museum-gallery-pill {
+  border-color: rgba(251, 191, 36, 0.25);
+  background: rgba(41, 37, 36, 0.8);
+  color: #fcd34d;
+}
+
+.museum-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 9999px;
+  border: 2px solid var(--md-line);
+  background: var(--md-paper);
+  padding: 0.375rem 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text);
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.museum-filter-pill:hover {
+  border-color: var(--md-blue);
+}
+
+.museum-filter-pill--active {
+  border-color: var(--md-red);
+  background: var(--md-red);
+  color: #fff;
+}
+
+html.dark .museum-filter-pill--active {
+  background: #b91c1c;
+  border-color: #fca5a5;
+}
+
+.museum-trail-card {
+  padding: 1.25rem;
+}
+
+.museum-trail-stop-num {
+  border: 2px solid var(--md-line);
+  background: var(--md-yellow);
+  color: var(--md-line);
+}
+
+.museum-exhibit-story {
+  border-top: 1px dashed rgba(120, 53, 15, 0.25);
+  padding-top: 0.75rem;
+}
+
+html.dark .museum-exhibit-story {
+  border-top-color: rgba(251, 191, 36, 0.2);
+}
+
+.museum-image-credit {
+  padding: 0.35rem 0.5rem;
+  font-size: 10px;
+  color: var(--color-text-muted);
+  background: rgba(0, 0, 0, 0.03);
+}
+
+html.dark .museum-image-credit {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.museum-hero-collage {
+  background: var(--md-paper);
+  border-left: var(--md-frame);
+}
+
+html.dark .museum-hero-collage {
+  border-left-color: rgba(251, 191, 36, 0.15);
+}
+
+.museum-skip-link {
+  position: absolute;
+  left: -9999px;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  background: var(--md-red);
+  color: #fff;
+  font-weight: 600;
+  border-radius: 0.25rem;
+}
+
+.museum-skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+.museum-journey {
+  padding: 1.25rem;
+  border: var(--md-frame);
+  border-radius: 0;
+  background: var(--md-paper);
+  box-shadow: var(--md-shadow);
+}
+
+.museum-trail-card {
+  padding: 0;
+}

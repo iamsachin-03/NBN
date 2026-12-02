@@ -1,0 +1,814 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import "../styles/madhubani-theme.css";
+
+:root {
+  --color-brand: #ea580c;
+  --color-brand-dark: #c2410c;
+  --color-brand-light: #ffedd5;
+  --color-surface: #ffffff;
+  --color-bg: #fdf6e3;
+  --color-bg-muted: #faf7f2;
+  --color-text: #1c1917;
+  --color-text-muted: #57534e;
+  --color-border: rgba(120, 53, 15, 0.15);
+  --color-mithila-saffron: #ea580c;
+  --color-mithila-indigo: #1e3a5f;
+  --color-mithila-indigo-deep: #312e81;
+  --color-mithila-deep: #9a3412;
+  --color-mithila-gold: #d97706;
+  --color-mithila-sun: #f59e0b;
+  --color-mithila-leaf: #15803d;
+  --color-mithila-line: #1c1917;
+  --color-mithila-earth: #78350f;
+}
+
+html.dark {
+  color-scheme: dark;
+  --color-brand-light: #3f1519;
+  --color-surface: #1c1917;
+  --color-bg: #0c0a09;
+  --color-bg-muted: #292524;
+  --color-text: #f5f5f4;
+  --color-text-muted: #a8a29e;
+  --color-border: rgba(255, 255, 255, 0.12);
+}
+
+html {
+  scroll-behavior: smooth;
+  width: 100%;
+  max-width: 100%;
+}
+
+body {
+  @apply font-body min-h-screen antialiased;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* ─── Mithila / Madhubani canvas — subtle wall-painting texture ─── */
+.mithila-canvas {
+  background-color: var(--color-bg);
+  background-image:
+    radial-gradient(
+      circle at 12% 18%,
+      rgba(196, 30, 58, 0.04) 0,
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 88% 72%,
+      rgba(30, 58, 95, 0.05) 0,
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(217, 119, 6, 0.03) 1px,
+      transparent 1px
+    );
+  background-size: 100% 100%, 100% 100%, 28px 28px;
+}
+
+html.dark .mithila-canvas {
+  background-image:
+    radial-gradient(
+      circle at 12% 18%,
+      rgba(196, 30, 58, 0.08) 0,
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 88% 72%,
+      rgba(49, 46, 129, 0.1) 0,
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(255, 255, 255, 0.03) 1px,
+      transparent 1px
+    );
+}
+
+/* Main content — kohbar-inspired double frame */
+.mithila-main-panel {
+  position: relative;
+}
+
+.mithila-main-panel::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath d='M0 40h80M40 0v80' stroke='%23D97706' stroke-width='0.35' opacity='0.25'/%3E%3Ccircle cx='40' cy='40' r='3' fill='%23C41E3A' opacity='0.12'/%3E%3C/svg%3E");
+  background-size: 80px 80px;
+}
+
+html.dark .mithila-main-panel::before {
+  opacity: 0.15;
+}
+
+/* Five-colour Madhubani stripe — vermillion, saffron, sun, leaf, indigo */
+.mithila-stripe {
+  height: 4px;
+  width: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-brand) 0,
+    var(--color-brand) 14px,
+    var(--color-mithila-saffron) 14px,
+    var(--color-mithila-saffron) 28px,
+    var(--color-mithila-sun) 28px,
+    var(--color-mithila-sun) 42px,
+    var(--color-mithila-leaf) 42px,
+    var(--color-mithila-leaf) 56px,
+    var(--color-mithila-indigo) 56px,
+    var(--color-mithila-indigo) 70px
+  );
+}
+
+/* Double-line painting frame */
+.mithila-frame {
+  border: 2px solid var(--color-mithila-gold);
+  box-shadow:
+    inset 0 0 0 1px var(--color-brand),
+    0 1px 3px rgba(120, 53, 15, 0.08);
+  background-color: var(--color-surface);
+}
+
+html.dark .mithila-frame {
+  box-shadow:
+    inset 0 0 0 1px rgba(248, 113, 113, 0.45),
+    0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.mithila-pillar-card {
+  padding: 1rem 1.125rem;
+  border-radius: 0.75rem;
+  background-color: var(--color-surface);
+}
+
+.mithila-accent-vermillion {
+  border-top: 3px solid var(--color-brand);
+}
+
+.mithila-accent-indigo {
+  border-top: 3px solid var(--color-mithila-indigo);
+}
+
+.mithila-accent-saffron {
+  border-top: 3px solid var(--color-mithila-saffron);
+}
+
+.mithila-accent-leaf {
+  border-top: 3px solid var(--color-mithila-leaf);
+}
+
+.mithila-accent-sun {
+  border-top: 3px solid var(--color-mithila-sun);
+}
+
+/* Heritage banner — wall painting gradient field */
+.mithila-heritage-banner {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  border: 2px solid var(--color-mithila-gold);
+  box-shadow: inset 0 0 0 1px var(--color-brand);
+  background: linear-gradient(
+    135deg,
+    var(--color-mithila-indigo-deep) 0%,
+    var(--color-mithila-deep) 38%,
+    var(--color-brand) 72%,
+    var(--color-mithila-saffron) 100%
+  );
+  color: #fff7ed;
+}
+
+.mithila-heritage-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.28;
+  background-image: radial-gradient(
+      circle at 20% 30%,
+      rgba(251, 191, 36, 0.5) 2px,
+      transparent 2px
+    ),
+    radial-gradient(
+      circle at 70% 60%,
+      rgba(34, 197, 94, 0.4) 2px,
+      transparent 2px
+    ),
+    radial-gradient(
+      circle at 40% 80%,
+      rgba(255, 255, 255, 0.35) 2px,
+      transparent 2px
+    );
+  background-size: 40px 40px, 52px 52px, 48px 48px;
+}
+
+.mithila-heritage-banner--culture {
+  background: linear-gradient(
+    120deg,
+    #1e3a5f 0%,
+    #7f1d1d 45%,
+    #c41e3a 75%,
+    #ea580c 100%
+  );
+}
+
+.mithila-heritage-banner__inner {
+  position: relative;
+  padding: 1rem 1.25rem;
+  text-align: center;
+}
+
+.mithila-heritage-banner__title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.mithila-heritage-banner__subtitle {
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: rgba(255, 247, 237, 0.92);
+}
+
+.mithila-heritage-banner-compact {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px dashed var(--color-mithila-gold);
+  background: linear-gradient(
+    90deg,
+    rgba(253, 246, 227, 0.9),
+    rgba(255, 237, 213, 0.85)
+  );
+}
+
+html.dark .mithila-heritage-banner-compact {
+  background: linear-gradient(
+    90deg,
+    rgba(41, 37, 36, 0.9),
+    rgba(120, 53, 15, 0.35)
+  );
+  border-color: rgba(217, 119, 6, 0.45);
+}
+
+/* Nav active — brush-stroke underline */
+.mithila-nav-active {
+  border-bottom: 2px solid var(--color-brand);
+  color: var(--color-brand);
+  background: linear-gradient(
+    to top,
+    rgba(196, 30, 58, 0.08),
+    transparent 60%
+  );
+}
+
+html.dark .mithila-nav-active {
+  background: linear-gradient(
+    to top,
+    rgba(248, 113, 113, 0.12),
+    transparent 60%
+  );
+}
+
+/* ─── Applyable Madhubani theme (toggle via header brush icon) ─── */
+html:not(.mithila-theme) .mithila-canvas {
+  background-image: none;
+}
+
+html:not(.mithila-theme) .mithila-main-panel::before {
+  display: none;
+}
+
+html.mithila-theme .mithila-canvas {
+  background-image:
+    radial-gradient(
+      circle at 8% 12%,
+      rgba(196, 30, 58, 0.06) 0,
+      transparent 38%
+    ),
+    radial-gradient(
+      circle at 92% 88%,
+      rgba(30, 58, 95, 0.07) 0,
+      transparent 36%
+    ),
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(217, 119, 6, 0.045) 1px,
+      transparent 1px
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cpath d='M30 0v60M0 30h60' stroke='%23D97706' stroke-width='0.4' opacity='0.12'/%3E%3C/svg%3E");
+  background-size: 100% 100%, 100% 100%, 24px 24px, 60px 60px;
+}
+
+html.mithila-theme .mithila-main-panel {
+  border: 2px solid var(--color-mithila-gold);
+  border-radius: 1rem;
+  box-shadow:
+    inset 0 0 0 1px rgba(196, 30, 58, 0.35),
+    0 4px 24px -8px rgba(120, 53, 15, 0.2);
+  background-color: rgba(255, 255, 255, 0.55);
+  padding: 1.25rem 1rem 1.5rem;
+}
+
+html.dark.mithila-theme .mithila-main-panel {
+  background-color: rgba(28, 25, 23, 0.65);
+  box-shadow:
+    inset 0 0 0 1px rgba(248, 113, 113, 0.25),
+    0 4px 24px -8px rgba(0, 0, 0, 0.45);
+}
+
+/* Kohbar corner ornaments on cards */
+html.mithila-theme .mithila-surface {
+  position: relative;
+  border-color: var(--color-mithila-gold) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(196, 30, 58, 0.22),
+    0 1px 3px rgba(120, 53, 15, 0.08);
+}
+
+html.mithila-theme .mithila-surface::before,
+html.mithila-theme .mithila-surface::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+}
+
+html.mithila-theme .mithila-surface::before {
+  top: 5px;
+  left: 5px;
+  border-top: 2px solid var(--color-mithila-leaf);
+  border-left: 2px solid var(--color-mithila-leaf);
+}
+
+html.mithila-theme .mithila-surface::after {
+  bottom: 5px;
+  right: 5px;
+  border-bottom: 2px solid var(--color-mithila-saffron);
+  border-right: 2px solid var(--color-mithila-saffron);
+}
+
+html.dark.mithila-theme .mithila-surface {
+  box-shadow:
+    inset 0 0 0 1px rgba(248, 113, 113, 0.2),
+    0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+/* Vision panel */
+.mithila-vision-panel {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  border: 2px solid var(--color-mithila-gold);
+  box-shadow: inset 0 0 0 1px var(--color-brand);
+  padding: 1rem 1.125rem;
+  background: linear-gradient(
+    100deg,
+    rgba(253, 246, 227, 0.95) 0%,
+    rgba(255, 237, 213, 0.9) 45%,
+    rgba(254, 243, 199, 0.85) 100%
+  );
+}
+
+html.dark .mithila-vision-panel {
+  background: linear-gradient(
+    100deg,
+    rgba(41, 37, 36, 0.95) 0%,
+    rgba(120, 53, 15, 0.45) 50%,
+    rgba(30, 58, 95, 0.35) 100%
+  );
+}
+
+.mithila-vision-panel__ornament {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 72px;
+  height: 72px;
+  opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Ccircle cx='36' cy='36' r='14' fill='none' stroke='%23F59E0B' stroke-width='1.5'/%3E%3Cpath d='M36 18v6M36 48v6M18 36h6M48 36h6' stroke='%23C41E3A' stroke-width='1.2'/%3E%3Cpath d='M24 24l4 4M48 48l-4-4M48 24l-4 4M24 48l4-4' stroke='%2315803D' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+.mithila-vision-panel__title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-mithila-earth);
+}
+
+html.dark .mithila-vision-panel__title {
+  color: #fcd34d;
+}
+
+.mithila-vision-panel__body {
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+
+.mithila-vision-panel__pillars {
+  margin-top: 0.75rem;
+  display: flex flex-wrap gap-2;
+  list-style: none;
+  padding: 0;
+}
+
+.mithila-vision-panel__pillars li {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 0.25rem 0.625rem;
+  border-radius: 9999px;
+  border: 1px solid var(--color-mithila-gold);
+  background: rgba(255, 255, 255, 0.65);
+  color: var(--color-mithila-earth);
+}
+
+html.dark .mithila-vision-panel__pillars li {
+  background: rgba(41, 37, 36, 0.8);
+  color: #fde68a;
+  border-color: rgba(217, 119, 6, 0.45);
+}
+
+/* Section headings — sun line motif */
+.mithila-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.mithila-section-heading__line {
+  flex: 1;
+  height: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-brand) 0 6px,
+    var(--color-mithila-sun) 6px 12px,
+    var(--color-mithila-leaf) 12px 18px,
+    transparent 18px 22px
+  );
+}
+
+.mithila-section-heading__text {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--color-mithila-earth);
+  white-space: nowrap;
+}
+
+html.dark .mithila-section-heading__text {
+  color: #fde68a;
+}
+
+/* Branded controls in Madhubani theme */
+html.mithila-theme .btn-brand {
+  border: 2px solid var(--color-mithila-gold);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.2),
+    0 2px 8px rgba(196, 30, 58, 0.3);
+}
+
+html.mithila-theme header {
+  border-bottom: 2px solid var(--color-mithila-gold);
+  box-shadow: 0 2px 12px rgba(120, 53, 15, 0.08);
+}
+
+html.dark.mithila-theme header {
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+.mithila-pattern {
+  background-image: radial-gradient(
+      circle at 20% 30%,
+      rgba(234, 88, 12, 0.35) 2px,
+      transparent 2px
+    ),
+    radial-gradient(
+      circle at 70% 60%,
+      rgba(217, 119, 6, 0.3) 2px,
+      transparent 2px
+    ),
+    radial-gradient(
+      circle at 40% 80%,
+      rgba(196, 30, 58, 0.25) 3px,
+      transparent 3px
+    ),
+    radial-gradient(
+      circle at 85% 20%,
+      rgba(49, 46, 129, 0.3) 2px,
+      transparent 2px
+    );
+  background-size: 48px 48px, 64px 64px, 56px 56px, 72px 72px;
+}
+
+/* Color stripe — header / section dividers (see .mithila-stripe above) */
+
+@keyframes ticker {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.ticker-animate {
+  animation: ticker 45s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-animate {
+    animation: none;
+  }
+}
+
+@layer components {
+  .btn-brand {
+    @apply rounded bg-brand px-4 py-2 text-sm font-semibold text-white shadow-brand transition hover:bg-brand-dark;
+  }
+
+  .btn-brand-outline {
+    @apply rounded border border-brand py-2 text-sm font-semibold text-brand transition hover:bg-brand-light;
+  }
+
+  .link-brand {
+    @apply text-brand transition hover:text-brand-dark;
+  }
+
+  .card-surface {
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+    color: var(--color-text);
+    @apply rounded-xl border shadow-card;
+  }
+
+  .input-brand {
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    border-color: var(--color-border);
+    @apply rounded-lg border px-4 py-2.5 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand;
+  }
+}
+
+/* ─── Dark mode: surfaces & form controls ─── */
+html.dark .bg-white,
+html.dark .bg-white\/80,
+html.dark .bg-white\/90 {
+  background-color: var(--color-surface) !important;
+}
+
+html.dark .bg-gray-50,
+html.dark .bg-gray-100,
+html.dark .bg-gray-200,
+html.dark .bg-stone-50,
+html.dark .bg-stone-100,
+html.dark .bg-stone-200 {
+  background-color: var(--color-bg-muted) !important;
+}
+
+html.dark .bg-mithila-cream,
+html.dark .bg-mithila-parchment {
+  background-color: var(--color-bg-muted) !important;
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/80,
+html.dark .bg-amber-100,
+html.dark .bg-amber-200\/80 {
+  background-color: rgba(120, 53, 15, 0.35) !important;
+}
+
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-100 {
+  background-color: rgba(6, 78, 59, 0.45) !important;
+}
+
+html.dark .bg-sky-50 {
+  background-color: rgba(12, 74, 110, 0.45) !important;
+}
+
+html.dark .bg-red-50 {
+  background-color: rgba(127, 29, 29, 0.45) !important;
+}
+
+html.dark .bg-purple-100 {
+  background-color: rgba(88, 28, 135, 0.35) !important;
+}
+
+html.dark .from-stone-100 {
+  --tw-gradient-from: var(--color-bg-muted) var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(41 37 36 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+
+html.dark .from-amber-50 {
+  --tw-gradient-from: rgba(120, 53, 15, 0.35) var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(41 37 36 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+
+html.dark .to-orange-50 {
+  --tw-gradient-to: rgba(67, 20, 7, 0.5) var(--tw-gradient-to-position);
+}
+
+/* ─── Dark mode: primary text (headings, body) ─── */
+html.dark .text-gray-900,
+html.dark .text-gray-800,
+html.dark .text-gray-700,
+html.dark .text-stone-900,
+html.dark .text-stone-800,
+html.dark .text-stone-700,
+html.dark .text-mithila-earth {
+  color: var(--color-text) !important;
+}
+
+html.dark .text-gray-600,
+html.dark .text-gray-500,
+html.dark .text-gray-400,
+html.dark .text-stone-600,
+html.dark .text-stone-500,
+html.dark .text-stone-400 {
+  color: var(--color-text-muted) !important;
+}
+
+html.dark .text-stone-300,
+html.dark .text-gray-300 {
+  color: #d6d3d1 !important;
+}
+
+/* ─── Dark mode: semantic / badge text on tinted backgrounds ─── */
+html.dark .text-amber-950,
+html.dark .text-amber-900,
+html.dark .text-amber-950\/90 {
+  color: #fcd34d !important;
+}
+
+html.dark .text-emerald-800,
+html.dark .text-emerald-700,
+html.dark .text-emerald-600 {
+  color: #6ee7b7 !important;
+}
+
+html.dark .text-red-800,
+html.dark .text-red-600 {
+  color: #fca5a5 !important;
+}
+
+html.dark .text-sky-800,
+html.dark .text-sky-700 {
+  color: #7dd3fc !important;
+}
+
+html.dark .text-purple-800 {
+  color: #d8b4fe !important;
+}
+
+html.dark .text-amber-600 {
+  color: #fbbf24 !important;
+}
+
+/* Keep brand links vivid */
+html.dark .text-brand {
+  color: #f87171 !important;
+}
+
+html.dark .hover\:text-brand:hover {
+  color: #fca5a5 !important;
+}
+
+/* ─── Dark mode: borders ─── */
+html.dark .border-gray-100,
+html.dark .border-gray-200,
+html.dark .border-gray-300,
+html.dark .border-stone-100,
+html.dark .border-stone-200,
+html.dark .border-stone-300,
+html.dark .border-dashed {
+  border-color: var(--color-border) !important;
+}
+
+html.dark .border-amber-200,
+html.dark .border-amber-200\/80 {
+  border-color: rgba(251, 191, 36, 0.35) !important;
+}
+
+html.dark .border-emerald-200 {
+  border-color: rgba(52, 211, 153, 0.35) !important;
+}
+
+html.dark .border-red-200 {
+  border-color: rgba(248, 113, 113, 0.35) !important;
+}
+
+html.dark .border-mithila-gold\/20,
+html.dark .border-mithila-gold\/25,
+html.dark .border-mithila-gold\/30,
+html.dark .border-mithila-gold\/15 {
+  border-color: rgba(217, 119, 6, 0.35) !important;
+}
+
+/* ─── Dark mode: hovers ─── */
+html.dark .hover\:bg-gray-50:hover,
+html.dark .hover\:bg-gray-100:hover,
+html.dark .hover\:bg-gray-200:hover,
+html.dark .hover\:bg-stone-50:hover,
+html.dark .hover\:bg-stone-100:hover {
+  background-color: var(--color-bg-muted) !important;
+}
+
+html.dark .hover\:text-gray-900:hover,
+html.dark .hover\:text-gray-800:hover,
+html.dark .hover\:text-gray-700:hover,
+html.dark .hover\:text-stone-900:hover,
+html.dark .hover\:text-stone-800:hover {
+  color: var(--color-text) !important;
+}
+
+html.dark .hover\:text-stone-200:hover {
+  color: #e7e5e4 !important;
+}
+
+/* ─── Dark mode: native form fields (admin, filters) ─── */
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.dark select,
+html.dark textarea {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: var(--color-text-muted);
+}
+
+/* ─── Dark mode: shadows ─── */
+html.dark .shadow-sm,
+html.dark .shadow-card {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+/* ─── Dark mode: filter chips (videos, marketplace) ─── */
+html.dark button.border-gray-300.text-gray-700 {
+  color: var(--color-text-muted) !important;
+  border-color: var(--color-border) !important;
+}
+
+html.dark button.border-gray-300.text-gray-700:hover {
+  background-color: var(--color-bg-muted) !important;
+  color: var(--color-text) !important;
+}
+
+/* ─── Platform segment tile accents ─── */
+.segment-accent-news {
+  border-color: rgba(234, 88, 12, 0.35);
+  background: linear-gradient(135deg, rgba(255, 237, 213, 0.9), rgba(255, 255, 255, 0.6));
+}
+.segment-accent-jobs {
+  border-color: rgba(16, 185, 129, 0.35);
+  background: linear-gradient(135deg, rgba(209, 250, 229, 0.9), rgba(255, 255, 255, 0.6));
+}
+.segment-accent-bazaar {
+  border-color: rgba(14, 165, 233, 0.35);
+  background: linear-gradient(135deg, rgba(224, 242, 254, 0.9), rgba(255, 255, 255, 0.6));
+}
+.segment-accent-culture {
+  border-color: rgba(217, 119, 6, 0.35);
+  background: linear-gradient(135deg, rgba(254, 243, 199, 0.9), rgba(255, 255, 255, 0.6));
+}
+.segment-accent-gov {
+  border-color: rgba(13, 148, 136, 0.35);
+  background: linear-gradient(135deg, rgba(204, 251, 241, 0.9), rgba(255, 255, 255, 0.6));
+}
+.segment-accent-ads {
+  border-color: rgba(120, 113, 108, 0.35);
+  background: linear-gradient(135deg, rgba(245, 245, 244, 0.95), rgba(255, 255, 255, 0.6));
+}
+html.dark .segment-accent-news {
+  background: linear-gradient(135deg, rgba(124, 45, 18, 0.35), rgba(28, 25, 23, 0.5));
+}
+html.dark .segment-accent-jobs {
+  background: linear-gradient(135deg, rgba(6, 78, 59, 0.35), rgba(28, 25, 23, 0.5));
+}
+html.dark .segment-accent-bazaar {
+  background: linear-gradient(135deg, rgba(12, 74, 110, 0.35), rgba(28, 25, 23, 0.5));
+}
+html.dark .segment-accent-culture {
+  background: linear-gradient(135deg, rgba(120, 53, 15, 0.35), rgba(28, 25, 23, 0.5));
+}
+html.dark .segment-accent-gov {
+  background: linear-gradient(135deg, rgba(19, 78, 74, 0.35), rgba(28, 25, 23, 0.5));
+}
+html.dark .segment-accent-ads {
+  background: linear-gradient(135deg, rgba(68, 64, 60, 0.35), rgba(28, 25, 23, 0.5));
+}

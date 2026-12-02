@@ -1,0 +1,571 @@
+// Prisma schema — North Bihar Now production data model
+// Versioning: ArticleVersion + PlatformRelease + SchemaMigration + DataSnapshot
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Auth (NextAuth + phone) ───────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  email         String?   @unique
+  emailVerified DateTime?
+  phone         String?   @unique
+  phoneVerified DateTime?
+  name          String?
+  image         String?
+  passwordHash  String?
+  whatsappOptIn Boolean   @default(false)
+  role          Role      @default(READER)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts            Account[]
+  sessions            Session[]
+  articles            Article[]
+  reviews             ContentReview[]
+  snapshots           DataSnapshot[]
+  verifiedSources     VerifiedSource[]     @relation("SourceVerifier")
+  correspondentDrafts CorrespondentDraft[]
+  videos              Video[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+enum Role {
+  READER
+  CORRESPONDENT
+  EDITOR
+  ADVERTISER
+  ADMIN
+}
+
+// ─── Verified sources (govt, licensed co, institute, etc.) ─────────────────
+
+enum SourceType {
+  GOVERNMENT
+  LICENSED_COMPANY
+  INSTITUTE
+  COURSE_PROVIDER
+  CONTRACT_NOTICE
+  NEWS_AGENCY
+}
+
+enum SourceTrustLevel {
+  TIER_1_GOV
+  TIER_2_INSTITUTE
+  TIER_3_COMMERCIAL
+  UNVERIFIED
+}
+
+enum SourceTarget {
+  NEWS
+  HISTORY
+}
+
+model VerifiedSource {
+  id              String           @id @default(cuid())
+  name            String
+  baseUrl         String
+  type            SourceType
+  trustLevel      SourceTrustLevel @default(UNVERIFIED)
+  targetSection   SourceTarget     @default(NEWS)
+  licenseRef      String?
+  domainAllowlist String[]
+  scrapePath      String?
+  rssUrl          String?
+  isActive        Boolean          @default(true)
+  verifiedAt      DateTime?
+  verifiedById    String?
+  verifiedBy      User?            @relation("SourceVerifier", fields: [verifiedById], references: [id])
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  ingests  ScrapedIngest[]
+  articles Article[]
+}
+
+// ─── Scraping pipeline ─────────────────────────────────────────────────────
+
+enum IngestStatus {
+  RAW
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+  PUBLISHED
+  DUPLICATE
+}
+
+model ScrapedIngest {
+  id          String         @id @default(cuid())
+  sourceId    String
+  source      VerifiedSource @relation(fields: [sourceId], references: [id])
+  rawUrl      String
+  rawTitle    String
+  rawBody     String
+  rawHtmlHash String?
+  scrapedAt   DateTime       @default(now())
+  status      IngestStatus   @default(RAW)
+  articleId   String?
+  article     Article?       @relation(fields: [articleId], references: [id])
+  review      ContentReview?
+
+  @@index([sourceId, scrapedAt])
+  @@index([rawHtmlHash])
+  @@index([status])
+}
+
+enum ReviewDecision {
+  PENDING
+  AUTO_APPROVED
+  MANUAL_APPROVED
+  REJECTED
+  NEEDS_HUMAN
+}
+
+model ContentReview {
+  id         String         @id @default(cuid())
+  ingestId   String         @unique
+  ingest     ScrapedIngest  @relation(fields: [ingestId], references: [id], onDelete: Cascade)
+  agentScore Float?
+  agentNotes String?
+  decision   ReviewDecision @default(PENDING)
+  reviewerId String?
+  reviewer   User?          @relation(fields: [reviewerId], references: [id])
+  reviewedAt DateTime?
+  createdAt  DateTime       @default(now())
+
+  @@index([decision])
+}
+
+// ─── Correspondent field reports (human + agent pipeline) ─────────────────
+
+enum DraftStatus {
+  SUBMITTED
+  PROCESSING
+  IN_REVIEW
+  REJECTED
+  PUBLISHED
+}
+
+model CorrespondentDraft {
+  id         String      @id @default(cuid())
+  authorId   String
+  author     User        @relation(fields: [authorId], references: [id])
+  title      String
+  titleHindi String?
+  body       String
+  district   String?
+  category   String?
+  status     DraftStatus @default(SUBMITTED)
+  ingestId   String?
+  agentNotes String?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  @@index([status, createdAt])
+  @@index([authorId])
+}
+
+// ─── Published content (versioned) ───────────────────────────────────────────
+
+model Article {
+  id              String          @id @default(cuid())
+  slug            String          @unique
+  currentVersion  Int             @default(1)
+  title           String
+  titleHindi      String?
+  excerpt         String
+  excerptHindi    String?
+  body            String          @default("")
+  district        String
+  category        String
+  verified        Boolean         @default(false)
+  breaking        Boolean         @default(false)
+  published       Boolean         @default(false)
+  publishedAt     DateTime?
+  /// Original reporting URL. Kept on the published story so attribution survives ingest cleanup.
+  sourceUrl       String?
+  /// Editors can keep an important story in the live feed beyond the normal retention window.
+  pinnedUntil     DateTime?
+  /// Live news expires from public feeds automatically; records remain available to staff.
+  expiresAt       DateTime?
+  sourceId        String?
+  source          VerifiedSource? @relation(fields: [sourceId], references: [id])
+  correspondentId String?
+  correspondent   User?           @relation(fields: [correspondentId], references: [id])
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  versions ArticleVersion[]
+  ingests  ScrapedIngest[]
+
+  @@index([published, publishedAt])
+  @@index([published, expiresAt])
+  @@index([district, category])
+}
+
+enum VideoProvider {
+  YOUTUBE
+  YOUTUBE_SHORT
+  EXTERNAL
+}
+
+model Video {
+  id               String        @id @default(cuid())
+  slug             String        @unique
+  title            String
+  titleHindi       String?
+  description      String        @default("")
+  descriptionHindi String?
+  district         String
+  category         String        @default("News")
+  provider         VideoProvider @default(YOUTUBE)
+  videoUrl         String
+  embedId          String?
+  thumbnailUrl     String?
+  durationSec      Int?
+  isShort          Boolean       @default(false)
+  featured         Boolean       @default(false)
+  published        Boolean       @default(true)
+  publishedAt      DateTime      @default(now())
+  sourceName       String?
+  correspondentId  String?
+  correspondent    User?         @relation(fields: [correspondentId], references: [id])
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([published, publishedAt])
+  @@index([isShort, published])
+}
+
+model ArticleVersion {
+  id         String   @id @default(cuid())
+  articleId  String
+  article    Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  version    Int
+  title      String
+  titleHindi String?
+  excerpt    String
+  body       String
+  district   String
+  category   String
+  snapshot   Json
+  changeNote String?
+  createdAt  DateTime @default(now())
+  createdBy  String?
+
+  @@unique([articleId, version])
+  @@index([articleId])
+}
+
+// ─── Platform versioning & safe migrations ───────────────────────────────────
+
+enum ReleaseStatus {
+  DRAFT
+  DEPLOYING
+  LIVE
+  ROLLED_BACK
+}
+
+enum MigrationStatus {
+  PENDING
+  RUNNING
+  SUCCESS
+  FAILED
+  ROLLED_BACK
+}
+
+model PlatformRelease {
+  id           String        @id @default(cuid())
+  version      String        @unique
+  description  String?
+  status       ReleaseStatus @default(DRAFT)
+  deployedAt   DateTime?
+  rolledBackAt DateTime?
+  createdAt    DateTime      @default(now())
+
+  migrations SchemaMigration[]
+  snapshots  DataSnapshot[]
+}
+
+model SchemaMigration {
+  id           String           @id @default(cuid())
+  releaseId    String?
+  release      PlatformRelease? @relation(fields: [releaseId], references: [id])
+  version      String
+  name         String
+  status       MigrationStatus  @default(PENDING)
+  errorMessage String?
+  startedAt    DateTime?
+  completedAt  DateTime?
+  rolledBackAt DateTime?
+  createdAt    DateTime         @default(now())
+
+  @@unique([version, name])
+  @@index([status])
+}
+
+model DataSnapshot {
+  id          String           @id @default(cuid())
+  label       String
+  entityType  String
+  storageKey  String?
+  checksum    String
+  byteSize    Int?
+  releaseId   String?
+  release     PlatformRelease? @relation(fields: [releaseId], references: [id])
+  createdAt   DateTime         @default(now())
+  restoredAt  DateTime?
+  createdById String?
+  createdBy   User?            @relation(fields: [createdById], references: [id])
+
+  @@index([entityType, createdAt])
+}
+
+// ─── Jobs & ads (existing MVP entities) ──────────────────────────────────────
+
+model Job {
+  id        String    @id @default(cuid())
+  title     String
+  employer  String
+  district  String
+  type      String
+  salary    String?
+  deadline  DateTime?
+  tags      String[]
+  tagLabel  String?
+  tagColor  String?
+  featured  Boolean   @default(false)
+  verified  Boolean   @default(false)
+  published Boolean   @default(true)
+  createdAt DateTime  @default(now())
+
+  @@index([published, featured])
+}
+
+model Listing {
+  id         String   @id @default(cuid())
+  title      String
+  category   String
+  price      String
+  district   String
+  seller     String?
+  imageEmoji String   @default("📦")
+  published  Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  @@index([published, district, category])
+}
+
+model Course {
+  id        String   @id @default(cuid())
+  title     String
+  provider  String
+  duration  String
+  mode      String
+  fee       String
+  category  String
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model Poll {
+  id         String       @id @default(cuid())
+  question   String
+  questionEn String?
+  active     Boolean      @default(true)
+  createdAt  DateTime     @default(now())
+  options    PollOption[]
+}
+
+model PollOption {
+  id      String  @id @default(cuid())
+  pollId  String
+  poll    Poll    @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  label   String
+  labelEn String?
+  votes   Int     @default(0)
+
+  @@index([pollId])
+}
+
+model PollVote {
+  id        String   @id @default(cuid())
+  pollId    String
+  optionId  String
+  voterKey  String
+  createdAt DateTime @default(now())
+
+  @@unique([pollId, voterKey])
+}
+
+model WeatherSnapshot {
+  district    String   @id
+  tempC       Int
+  condition   String
+  conditionHi String?
+  featured    Boolean  @default(false)
+  updatedAt   DateTime @updatedAt
+}
+
+model CulturePillar {
+  id      String @id @default(cuid())
+  title   String
+  emoji   String
+  color   String
+  excerpt String
+  sort    Int    @default(0)
+}
+
+model CultureStory {
+  id              String                @id @default(cuid())
+  kind            CultureLiteratureKind @default(STORY)
+  title           String
+  titleHindi      String?
+  pillar          String
+  excerpt         String
+  excerptHindi    String?
+  body            String?
+  bodyHindi       String?
+  author          String?
+  authorHindi     String?
+  district        String?
+  era             String?
+  eraHindi        String?
+  sourceName      String?
+  sourceUrl       String?
+  sourceNote      String?
+  sourceNoteHindi String?
+  sort            Int                   @default(0)
+  published       Boolean               @default(true)
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @default(now()) @updatedAt
+}
+
+enum CultureLiteratureKind {
+  STORY
+  POEM
+  TALE
+}
+
+model UniquenessFact {
+  id    String @id @default(cuid())
+  title String
+  emoji String
+  fact  String
+  sort  Int    @default(0)
+}
+
+model HistoryPillar {
+  id      String @id @default(cuid())
+  title   String
+  emoji   String
+  color   String
+  excerpt String
+  sort    Int    @default(0)
+}
+
+model HistoryStory {
+  id          String  @id @default(cuid())
+  title       String
+  era         String
+  excerpt     String
+  detail      String  @default("")
+  readMinutes Int?
+  featured    Boolean @default(false)
+  published   Boolean @default(true)
+}
+
+model HistoryFact {
+  id          String  @id @default(cuid())
+  title       String
+  emoji       String
+  fact        String
+  detail      String  @default("")
+  undisclosed Boolean @default(false)
+  sort        Int     @default(0)
+}
+
+model AdTierConfig {
+  id          String   @id
+  name        String
+  price       Int
+  pricePeriod String
+  placement   String
+  features    String[]
+  highlighted Boolean  @default(false)
+  badge       String?
+}
+
+model AdEnquiry {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  tierId    String
+  goals     String?
+  createdAt DateTime @default(now())
+}
+
+model AdCampaign {
+  id            String   @id @default(cuid())
+  tier          String
+  district      String?
+  creativeUrl   String?
+  targetUrl     String?
+  startsAt      DateTime
+  endsAt        DateTime
+  amountPaid    Int
+  razorpayOrder String?
+  active        Boolean  @default(true)
+}
+
+model AgentRunLog {
+  id        String    @id @default(cuid())
+  agentType String
+  status    String
+  summary   String?
+  error     String?
+  startedAt DateTime  @default(now())
+  endedAt   DateTime?
+
+  @@index([agentType, startedAt])
+}
