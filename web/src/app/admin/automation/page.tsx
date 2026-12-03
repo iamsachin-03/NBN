@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { auth, isAdmin } from "@/auth";
+import { auth, isStrictAdmin } from "@/auth";
 import { getAutomationDashboard } from "@/lib/automation/dashboard";
 import { DIVISIONS, districtsOfDivision } from "@/lib/geo";
 import { AutomationControls } from "./AutomationControls";
@@ -27,7 +27,7 @@ function heat(n: number): string {
 
 export default async function AutomationPage() {
   const session = await auth();
-  if (!isAdmin(session?.user?.role)) redirect("/admin");
+  if (!isStrictAdmin(session?.user?.role)) redirect("/admin");
   const d = await getAutomationDashboard();
 
   const unclassified = d.ingestCoverage["North Bihar"] ?? 0;
