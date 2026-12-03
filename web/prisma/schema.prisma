@@ -26,14 +26,15 @@ model User {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
-  accounts            Account[]
-  sessions            Session[]
-  articles            Article[]
-  reviews             ContentReview[]
-  snapshots           DataSnapshot[]
-  verifiedSources     VerifiedSource[]     @relation("SourceVerifier")
-  correspondentDrafts CorrespondentDraft[]
-  videos              Video[]
+  accounts             Account[]
+  sessions             Session[]
+  articles             Article[]
+  reviews              ContentReview[]
+  snapshots            DataSnapshot[]
+  verifiedSources      VerifiedSource[]      @relation("SourceVerifier")
+  correspondentDrafts  CorrespondentDraft[]
+  videos               Video[]
+  correspondentProfile CorrespondentProfile?
 }
 
 model Account {
@@ -144,6 +145,9 @@ model ScrapedIngest {
   rawHtmlHash String?
   scrapedAt   DateTime       @default(now())
   status      IngestStatus   @default(RAW)
+  /// Classified by the review agent (geo aliases) — drives district rules and queue filters
+  district    String?
+  category    String?
   articleId   String?
   article     Article?       @relation(fields: [articleId], references: [id])
   review      ContentReview?
@@ -151,6 +155,7 @@ model ScrapedIngest {
   @@index([sourceId, scrapedAt])
   @@index([rawHtmlHash])
   @@index([status])
+  @@index([district, status])
 }
 
 enum ReviewDecision {
@@ -162,16 +167,19 @@ enum ReviewDecision {
 }
 
 model ContentReview {
-  id         String         @id @default(cuid())
-  ingestId   String         @unique
-  ingest     ScrapedIngest  @relation(fields: [ingestId], references: [id], onDelete: Cascade)
+  id         String          @id @default(cuid())
+  ingestId   String          @unique
+  ingest     ScrapedIngest   @relation(fields: [ingestId], references: [id], onDelete: Cascade)
   agentScore Float?
   agentNotes String?
-  decision   ReviewDecision @default(PENDING)
+  decision   ReviewDecision  @default(PENDING)
+  /// Automation rule that decided the outcome, if any
+  ruleId     String?
+  rule       AutomationRule? @relation(fields: [ruleId], references: [id], onDelete: SetNull)
   reviewerId String?
-  reviewer   User?          @relation(fields: [reviewerId], references: [id])
+  reviewer   User?           @relation(fields: [reviewerId], references: [id])
   reviewedAt DateTime?
-  createdAt  DateTime       @default(now())
+  createdAt  DateTime        @default(now())
 
   @@index([decision])
 }
@@ -195,6 +203,8 @@ model CorrespondentDraft {
   body       String
   district   String?
   category   String?
+  language   String?
+  imageUrl   String?
   status     DraftStatus @default(SUBMITTED)
   ingestId   String?
   agentNotes String?
@@ -559,13 +569,92 @@ model AdCampaign {
 }
 
 model AgentRunLog {
-  id        String    @id @default(cuid())
-  agentType String
-  status    String
-  summary   String?
-  error     String?
-  startedAt DateTime  @default(now())
-  endedAt   DateTime?
+  id         String    @id @default(cuid())
+  agentType  String
+  status     String
+  /// manual | cron | schedule
+  trigger    String?
+  summary    String?
+  error      String?
+  durationMs Int?
+  startedAt  DateTime  @default(now())
+  endedAt    DateTime?
 
   @@index([agentType, startedAt])
+}
+
+// ─── Digital correspondents ──────────────────────────────────────────────────
+
+enum CorrespondentStatus {
+  PENDING
+  VERIFIED
+  SUSPENDED
+}
+
+model CorrespondentProfile {
+  id            String              @id @default(cuid())
+  userId        String              @unique
+  user          User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  slug          String              @unique
+  displayName   String
+  displayNameHi String?
+  district      String
+  division      String
+  bio           String              @default("")
+  bioHi         String?
+  languages     String[]
+  beats         String[]
+  status        CorrespondentStatus @default(PENDING)
+  verifiedAt    DateTime?
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  @@index([district, status])
+  @@index([division, status])
+}
+
+// ─── Automation (admin) ──────────────────────────────────────────────────────
+
+enum AutomationAction {
+  AUTO_PUBLISH
+  QUEUE
+  REJECT
+}
+
+/// Evaluated in priority order after the review agent scores an ingest; first match wins.
+model AutomationRule {
+  id          String            @id @default(cuid())
+  name        String
+  enabled     Boolean           @default(true)
+  priority    Int               @default(100)
+  division    String?
+  district    String?
+  category    String?
+  sourceTrust SourceTrustLevel?
+  /// agent | correspondent
+  sourceKind  String?
+  minScore    Float             @default(0)
+  maxScore    Float?
+  action      AutomationAction
+  hits        Int               @default(0)
+  lastHitAt   DateTime?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  reviews ContentReview[]
+
+  @@index([enabled, priority])
+}
+
+/// One row per pipeline; /api/agents/tick runs the ones that are due.
+model AgentSchedule {
+  id              String    @id
+  label           String
+  enabled         Boolean   @default(true)
+  intervalMinutes Int
+  lastRunAt       DateTime?
+  nextRunAt       DateTime?
+  lastStatus      String?
+  lastDurationMs  Int?
+  updatedAt       DateTime  @updatedAt
 }

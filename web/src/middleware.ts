@@ -30,7 +30,7 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  if (pathname.startsWith("/correspondent")) {
+  if (pathname === "/correspondent" || pathname.startsWith("/correspondent/")) {
     const session = await auth();
     const role = session?.user?.role;
     if (!session?.user) {

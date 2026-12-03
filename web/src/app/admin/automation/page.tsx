@@ -1,0 +1,126 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { auth, isAdmin } from "@/auth";
+import { getAutomationDashboard } from "@/lib/automation/dashboard";
+import { DIVISIONS, districtsOfDivision } from "@/lib/geo";
+import { AutomationControls } from "./AutomationControls";
+
+export const metadata = { title: "Automation" };
+export const dynamic = "force-dynamic";
+
+function Kpi({ label, value, hint, tone }: { label: string; value: string; hint?: string; tone?: "brand" | "warn" }) {
+  return (
+    <div className="rounded-xl border bg-white p-4 dark:border-stone-700 dark:bg-stone-900">
+      <p className="text-xs text-stone-500">{label}</p>
+      <p className={`text-2xl font-bold ${tone === "brand" ? "text-brand" : tone === "warn" ? "text-amber-600" : ""}`}>{value}</p>
+      {hint && <p className="text-[11px] text-stone-500">{hint}</p>}
+    </div>
+  );
+}
+
+function heat(n: number): string {
+  if (n === 0) return "bg-stone-100 text-stone-500 dark:bg-stone-800";
+  if (n < 3) return "bg-brand/20";
+  if (n < 8) return "bg-brand/50";
+  return "bg-brand text-white";
+}
+
+export default async function AutomationPage() {
+  const session = await auth();
+  if (!isAdmin(session?.user?.role)) redirect("/admin");
+  const d = await getAutomationDashboard();
+
+  const unclassified = d.ingestCoverage["North Bihar"] ?? 0;
+
+  return (
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">Automation</h1>
+          <p className="mt-1 text-sm text-stone-600">
+            Agents classify every ingest by district, rules decide publish/queue/reject, schedules run the pipelines.
+            Point one cron at <code className="rounded bg-stone-100 px-1 dark:bg-stone-800">POST /api/agents/tick</code> every 5–15 minutes.
+          </p>
+        </div>
+        <Link href="/admin/review" className="btn-brand px-4 py-2 text-sm">
+          Review queue ({d.byStatus.PENDING_REVIEW ?? 0})
+        </Link>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <Kpi label="RAW (awaiting review agent)" value={String(d.byStatus.RAW ?? 0)} />
+        <Kpi label="Editor queue" value={String(d.byStatus.PENDING_REVIEW ?? 0)} tone="brand" hint={d.queueAgeHours != null ? `oldest ${d.queueAgeHours.toFixed(1)} h` : "empty"} />
+        <Kpi label="Published (all time)" value={String(d.byStatus.PUBLISHED ?? 0)} />
+        <Kpi label="Auto-publish rate (7d)" value={d.autoRate == null ? "—" : `${Math.round(d.autoRate * 100)}%`} hint={`${d.byDecision.AUTO_APPROVED ?? 0} auto · ${d.byDecision.MANUAL_APPROVED ?? 0} editor`} />
+        <Kpi label="Correspondent drafts open" value={String(d.draftsWaiting)} />
+        <Kpi label="Needs district tag (7d)" value={String(unclassified)} tone={unclassified ? "warn" : undefined} />
+      </div>
+
+      <section>
+        <h2 className="font-bold">District coverage — stories published, last 7 days</h2>
+        <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {DIVISIONS.map((div) => (
+            <div key={div.id} className="rounded-xl border bg-white p-3 dark:border-stone-700 dark:bg-stone-900">
+              <p className="text-sm font-semibold">
+                {div.emoji} {div.name} <span className="text-stone-400">· {div.hq}</span>
+              </p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {districtsOfDivision(div.id).map((dist) => {
+                  const n = d.coverage[dist.name] ?? 0;
+                  return (
+                    <span key={dist.slug} className={`rounded px-2 py-1 text-xs font-medium ${heat(n)}`} title={`${d.ingestCoverage[dist.name] ?? 0} ingests`}>
+                      {dist.name} <b>{n}</b>
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <AutomationControls initialRules={d.rules} initialSchedules={d.schedules} />
+
+      <section>
+        <h2 className="font-bold">Agent runs</h2>
+        <div className="mt-3 overflow-x-auto rounded-xl border bg-white dark:border-stone-700 dark:bg-stone-900">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-stone-50 text-stone-500 dark:bg-stone-800">
+              <tr>
+                <th className="px-3 py-2">When (UTC)</th>
+                <th className="px-3 py-2">Pipeline</th>
+                <th className="px-3 py-2">Trigger</th>
+                <th className="px-3 py-2">Status</th>
+                <th className="px-3 py-2">Duration</th>
+                <th className="px-3 py-2">Summary</th>
+              </tr>
+            </thead>
+            <tbody>
+              {d.runs.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="px-3 py-6 text-center text-stone-500">No runs yet — use “Run now” above.</td>
+                </tr>
+              )}
+              {d.runs.map((r) => (
+                <tr key={r.id} className="border-t dark:border-stone-700">
+                  <td className="whitespace-nowrap px-3 py-2">{r.startedAt.slice(0, 16).replace("T", " ")}</td>
+                  <td className="px-3 py-2 font-semibold">{r.agentType}</td>
+                  <td className="px-3 py-2">{r.trigger ?? "—"}</td>
+                  <td className="px-3 py-2">
+                    <span className={`rounded px-1.5 py-0.5 font-semibold ${r.status === "SUCCESS" ? "bg-green-100 text-green-800" : r.status === "RUNNING" ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-800"}`}>
+                      {r.status}
+                    </span>
+                  </td>
+                  <td className="px-3 py-2">{r.durationMs != null ? `${(r.durationMs / 1000).toFixed(1)} s` : "—"}</td>
+                  <td className="max-w-[28rem] truncate px-3 py-2 font-mono text-[11px] text-stone-600" title={r.error ?? r.summary ?? ""}>
+                    {r.error ?? r.summary ?? ""}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+}

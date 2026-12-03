@@ -11,11 +11,17 @@ import { MithilaLogo } from "./mithila/MithilaLogo";
 import { LanguageToggle } from "./LanguageToggle";
 import { ThemeToggle } from "./ThemeToggle";
 import { PrototypeToggle } from "./PrototypeToggle";
+import { AccessibilityPanel } from "./experience/AccessibilityPanel";
+import { ElderNav } from "./experience/ElderNav";
+import { useExperience } from "@/contexts/ExperienceContext";
+import { districtHref, districtLabel, getDistrictByName } from "@/lib/geo";
 
 export function Header() {
   const pathname = usePathname();
   const { data: session } = useSession();
-  const { t } = useLocale();
+  const { t, f, locale } = useLocale();
+  const { district } = useExperience();
+  const myDistrict = district ? getDistrictByName(district) : undefined;
   const role = session?.user?.role;
   const isStaff = role === "ADMIN" || role === "EDITOR";
   const isSiteAdmin = role === "ADMIN";
@@ -40,8 +46,18 @@ export function Header() {
             </div>
           </Link>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+            {myDistrict && (
+              <Link
+                href={districtHref(myDistrict)}
+                className="hidden items-center gap-1 rounded-full border border-stone-900/20 bg-white/70 px-2.5 py-1 text-xs font-semibold text-stone-800 hover:border-brand dark:bg-stone-800 dark:text-stone-100 md:flex"
+                title={f.a11y.myDistrict}
+              >
+                📍 {districtLabel(myDistrict.name, locale === "hi")}
+              </Link>
+            )}
             <PrototypeToggle />
+            <AccessibilityPanel />
             <ThemeToggle />
             <LanguageToggle />
             {canReport && (
@@ -93,8 +109,27 @@ export function Header() {
         </div>
       </div>
 
-      <nav className="madhubani-header__nav" aria-label="Main navigation">
+      <ElderNav />
+      <nav className="madhubani-header__nav hide-for-elder" aria-label="Main navigation">
         <div className="site-container flex gap-1 overflow-x-auto pb-0">
+          <div className="flex shrink-0 items-end gap-1 pb-1 pr-1">
+            <Link
+              href="/regions"
+              className={`rounded-full border-2 border-stone-900 px-3 py-1 text-sm font-bold shadow-[2px_2px_0_#141414] dark:border-stone-300 ${
+                pathname.startsWith("/regions") ? "bg-brand text-white" : "bg-white text-stone-900 dark:bg-stone-800 dark:text-stone-100"
+              }`}
+            >
+              🗺️ {f.regions.nav}
+            </Link>
+            <Link
+              href="/kids"
+              className={`rounded-full border-2 border-stone-900 px-3 py-1 text-sm font-bold shadow-[2px_2px_0_#141414] dark:border-stone-300 ${
+                pathname.startsWith("/kids") ? "bg-brand text-white" : "bg-amber-100 text-stone-900 dark:bg-stone-800 dark:text-stone-100"
+              }`}
+            >
+              🧒 {f.kids.nav}
+            </Link>
+          </div>
           {NAV_GROUPS.filter((group) => group.labelKey !== "earn" || isStaff).map((group, gi) => (
             <div key={group.labelKey} className="flex shrink-0 items-stretch">
               {gi > 0 && (

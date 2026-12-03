@@ -23,6 +23,15 @@ import {
   videos,
   weather,
 } from "@/data/mock";
+import {
+  districtSampleArticles,
+  districtSampleJobs,
+  districtSampleListings,
+} from "@/data/district-samples";
+
+const allArticles = [...articles, ...districtSampleArticles];
+const allJobs = [...jobs, ...districtSampleJobs];
+const allListings = [...marketplaceListings, ...districtSampleListings];
 
 function minutesAgo(minutes: number): string {
   return new Date(Date.now() - minutes * 60 * 1000).toISOString();
@@ -102,17 +111,17 @@ export function getPrototypeHomeData() {
 }
 
 export function getPrototypeArticleRows() {
-  return articles.map((a, i) => mockArticleRow(a, i));
+  return allArticles.map((a, i) => mockArticleRow(a, i));
 }
 
 export function getPrototypeArticleBySlug(slug: string) {
-  const article = articles.find((a) => a.id === slug || a.slug === slug);
+  const article = allArticles.find((a) => a.id === slug || a.slug === slug);
   return article ? mockArticleRow(article) : null;
 }
 
 export function getPrototypeJobsData() {
   return {
-    jobs: jobs
+    jobs: allJobs
       .filter((j) => j.id !== featuredJob.id)
       .map((j, i) => ({ ...j, postedAt: daysAgo(10 + i * 5) })),
     featured: { ...featuredJob, postedAt: daysAgo(14) },
@@ -123,7 +132,7 @@ export function getPrototypeJobsData() {
 
 export function getPrototypeMarketplaceData() {
   return {
-    listings: marketplaceListings.map((m, i) => ({
+    listings: allListings.map((m, i) => ({
       ...m,
       postedAt: daysAgo(2 + i),
     })),

@@ -1,23 +1,19 @@
-export type District =
-  | "Muzaffarpur"
-  | "Sitamarhi"
-  | "Sheohar"
-  | "East Champaran"
-  | "West Champaran"
-  | "Vaishali"
-  | "Samastipur"
-  | "Madhubani"
-  | "Darbhanga"
-  | "Supaul"
-  | "Araria"
-  | "Purnia"
-  | "Katihar"
-  | "Kishanganj"
-  | "Saharsa"
-  | "Madhepura"
-  | "Begusarai"
-  | "Khagaria"
-  | "Patna";
+/** A name from `DISTRICT_INFO` in `@/lib/geo`, "Patna", or "North Bihar" when unknown */
+export type District = string;
+
+export interface CorrespondentCard {
+  slug: string;
+  displayName: string;
+  displayNameHi: string;
+  district: string;
+  division: string;
+  bio: string;
+  bioHi: string;
+  languages: string[];
+  beats: string[];
+  verified: boolean;
+  storyCount: number;
+}
 
 export type NewsCategory =
   | "Politics"

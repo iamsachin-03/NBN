@@ -4,6 +4,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Providers } from "./providers";
 import { SITE_NAME, SITE_NAME_HINDI, SITE_DOMAIN } from "@/lib/brand";
+import { getExperience } from "@/lib/experience-server";
 import "./globals.css";
 
 const notoSans = Noto_Sans({
@@ -46,15 +47,20 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const experience = await getExperience();
   return (
     <html
       lang="hi"
       className={`madhubani-site ${notoSans.variable} ${notoSerif.variable}`}
+      data-audience={experience.audience}
+      data-region-theme={experience.theme}
+      data-text={experience.text}
+      data-contrast={experience.contrast}
       suppressHydrationWarning
     >
       <head>
@@ -65,7 +71,7 @@ export default function RootLayout({
         />
       </head>
       <body className="madhubani-wall font-body min-h-screen" suppressHydrationWarning>
-        <Providers>
+        <Providers experience={experience}>
           <div className="madhubani-site-frame">
             <Header />
             <main className="madhubani-main">{children}</main>
