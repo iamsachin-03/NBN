@@ -4,7 +4,10 @@ import { auth } from "@/auth";
 const NAV = [
   { href: "/admin", label: "Overview", adminOnly: false },
   { href: "/admin/control", label: "Operations control", adminOnly: true },
+  { href: "/admin/automation", label: "Automation", adminOnly: true },
+  { href: "/admin/agents", label: "Agents", adminOnly: true },
   { href: "/admin/review", label: "Review queue", adminOnly: false },
+  { href: "/admin/correspondents", label: "Correspondents", adminOnly: false },
   { href: "/admin/content", label: "Live story desk", adminOnly: false },
   { href: "/admin/sources", label: "Sources", adminOnly: false },
   { href: "/admin/videos", label: "Videos", adminOnly: false },

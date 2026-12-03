@@ -6,7 +6,9 @@ import { NewsCard } from "@/components/NewsCard";
 import { ContentFeedMeta } from "@/components/ContentFeedMeta";
 import { SponsoredAd } from "@/components/SidebarWidgets";
 import { useLocale } from "@/contexts/LocaleContext";
-import { DISTRICTS, NEWS_CATEGORIES } from "@/lib/constants";
+import { useExperience } from "@/contexts/ExperienceContext";
+import { RegionFilterBar } from "@/components/regions/RegionFilterBar";
+import { NEWS_CATEGORIES } from "@/lib/constants";
 import type { District, NewsArticle, NewsCategory } from "@/lib/types";
 
 export function NewsPageClient({
@@ -21,10 +23,10 @@ export function NewsPageClient({
   pageBanner?: string;
 }) {
   const { t } = useLocale();
+  const { audience } = useExperience();
   const searchParams = useSearchParams();
-  const [district, setDistrict] = useState<District | "all">(
-    lockedDistrict ?? "all"
-  );
+  const district = lockedDistrict ?? searchParams.get("district");
+  const division = lockedDistrict ? null : searchParams.get("division");
   const [category, setCategory] = useState<NewsCategory | "all">(
     lockedCategory ?? "all"
   );
@@ -36,10 +38,11 @@ export function NewsPageClient({
     setLoading(true);
     try {
       const params = new URLSearchParams({ limit: "50" });
-      const d = lockedDistrict ?? (district !== "all" ? district : undefined);
       const c = lockedCategory ?? (category !== "all" ? category : undefined);
-      if (d) params.set("district", d);
+      if (district) params.set("district", district);
+      else if (division) params.set("division", division);
       if (c) params.set("category", c);
+      if (audience === "kids") params.set("audience", "kids");
       if (search.trim()) params.set("search", search.trim());
       const res = await fetch(`/api/articles?${params}`);
       const json = await res.json();
@@ -47,39 +50,28 @@ export function NewsPageClient({
     } finally {
       setLoading(false);
     }
-  }, [district, category, search, lockedDistrict, lockedCategory]);
+  }, [district, division, category, search, lockedCategory, audience]);
 
   useEffect(() => {
-    if (lockedDistrict) return;
-    const d = searchParams.get("district");
-    if (d && DISTRICTS.includes(d as District)) {
-      setDistrict(d as District);
-    }
     const c = searchParams.get("category");
     if (!lockedCategory && c && NEWS_CATEGORIES.includes(c as NewsCategory)) {
       setCategory(c as NewsCategory);
     }
-  }, [searchParams, lockedDistrict, lockedCategory]);
+  }, [searchParams, lockedCategory]);
 
   useEffect(() => {
-    const noFilters =
-      !lockedDistrict &&
-      !lockedCategory &&
-      district === "all" &&
-      category === "all" &&
-      !search.trim();
+    // Server already applied division/district/audience to initialArticles.
+    const noFilters = !lockedCategory && category === "all" && !search.trim();
     if (noFilters) {
       setArticles(initialArticles);
       return;
     }
     void fetchArticles();
   }, [
-    district,
     category,
     search,
     initialArticles,
     fetchArticles,
-    lockedDistrict,
     lockedCategory,
   ]);
 
@@ -101,18 +93,7 @@ export function NewsPageClient({
             className="input-brand w-full"
           />
         </div>
-        {!lockedDistrict && (
-          <select
-            value={district}
-            onChange={(e) => setDistrict(e.target.value as District | "all")}
-            className="input-brand"
-          >
-            <option value="all">{t.common.allDistricts}</option>
-            {DISTRICTS.map((d) => (
-              <option key={d} value={d}>{d}</option>
-            ))}
-          </select>
-        )}
+        {!lockedDistrict && <RegionFilterBar />}
         {!lockedCategory && (
           <select
             value={category}

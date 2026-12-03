@@ -1,6 +1,25 @@
 import type { PageContentTree } from "./page-content/types";
 
+/** Content locale: stories and data only carry Hindi and English variants */
 export type Locale = "hi" | "en";
+
+/** UI language; Maithili and Bhojpuri override Hindi strings and show Hindi content */
+export type Language = Locale | "mai" | "bho";
+
+export const LANGUAGES: { id: Language; label: string; short: string }[] = [
+  { id: "hi", label: "हिन्दी", short: "हिं" },
+  { id: "en", label: "English", short: "EN" },
+  { id: "mai", label: "मैथिली", short: "मै" },
+  { id: "bho", label: "भोजपुरी", short: "भो" },
+];
+
+export function contentLocaleOf(language: Language): Locale {
+  return language === "en" ? "en" : "hi";
+}
+
+export type DeepPartial<T> = {
+  [K in keyof T]?: T[K] extends string | string[] ? T[K] : T[K] extends object ? DeepPartial<T[K]> : T[K];
+};
 
 export const LOCALE_COOKIE = "uttarbaat_locale";
 export const DEFAULT_LOCALE: Locale = "hi";

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { RegionFilterBar } from "@/components/regions/RegionFilterBar";
 import type { CourseListing, JobListing } from "@/lib/types";
 import { StaticSectionNotice } from "@/components/ContentFeedMeta";
 import { DirectoryPostedAt } from "@/components/ContentTimestamp";
@@ -51,6 +52,7 @@ export function JobsPageClient({
         </h1>
       </div>
       <StaticSectionNotice section="jobs" />
+      <RegionFilterBar />
       <div className="flex flex-wrap gap-2">
         {filters.map((f) => (
           <button

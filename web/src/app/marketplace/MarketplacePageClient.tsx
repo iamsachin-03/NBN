@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { RegionFilterBar } from "@/components/regions/RegionFilterBar";
 import { DISTRICTS } from "@/lib/constants";
 import type { District, MarketplaceListing } from "@/lib/types";
 import { StaticSectionNotice } from "@/components/ContentFeedMeta";
@@ -31,6 +32,7 @@ export function MarketplacePageClient({
 }) {
   const { t } = useLocale();
   const [listings, setListings] = useState(initialListings);
+  useEffect(() => setListings(initialListings), [initialListings]);
   const [cat, setCat] = useState<MarketFilter>("all");
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
@@ -91,6 +93,7 @@ export function MarketplacePageClient({
         </h1>
       </div>
       <StaticSectionNotice section="marketplace" />
+      <RegionFilterBar />
       <input
         type="search"
         placeholder="Search marketplace..."

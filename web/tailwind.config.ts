@@ -6,25 +6,25 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        /* Warm orange brand — North Bihar / Mithila (not alarm red) */
+        /* Driven by region theme variables in src/styles/experience.css */
         brand: {
-          DEFAULT: "#EA580C",
-          dark: "#C2410C",
-          light: "#FFEDD5",
-          muted: "#FDBA74",
+          DEFAULT: "rgb(var(--brand-rgb) / <alpha-value>)",
+          dark: "rgb(var(--brand-dark-rgb) / <alpha-value>)",
+          light: "rgb(var(--brand-light-rgb) / <alpha-value>)",
+          muted: "rgb(var(--brand-muted-rgb) / <alpha-value>)",
         },
         mithila: {
-          crimson: "#EA580C",
-          deep: "#9A3412",
-          saffron: "#F97316",
-          gold: "#D97706",
+          crimson: "rgb(var(--brand-rgb) / <alpha-value>)",
+          deep: "rgb(var(--brand-deep-rgb) / <alpha-value>)",
+          saffron: "rgb(var(--brand-muted-rgb) / <alpha-value>)",
+          gold: "rgb(var(--accent-rgb) / <alpha-value>)",
           sun: "#F59E0B",
-          indigo: "#1E3A5F",
+          indigo: "rgb(var(--secondary-rgb) / <alpha-value>)",
           teal: "#0F766E",
-          leaf: "#15803D",
-          cream: "#FDF6E3",
+          leaf: "rgb(var(--leaf-rgb) / <alpha-value>)",
+          cream: "rgb(var(--cream-rgb) / <alpha-value>)",
           parchment: "#FAF7F2",
-          earth: "#78350F",
+          earth: "rgb(var(--earth-rgb) / <alpha-value>)",
           line: "#1C1917",
         },
       },

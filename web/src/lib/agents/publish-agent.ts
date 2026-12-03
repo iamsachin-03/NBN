@@ -1,7 +1,8 @@
 import { prisma } from "@/lib/db/prisma";
 import { invalidateArticleCache } from "@/lib/cache/articles";
 import { reviewIngest, slugify } from "@/lib/agents/source-review-agent";
-import { inferDistrict, resolveArticleCategory } from "@/lib/agents/north-bihar";
+import { inferDistrict, isCorrespondentIngest, resolveArticleCategory } from "@/lib/agents/north-bihar";
+import { loadActiveRules, pickRule } from "@/lib/automation/rules";
 import { defaultArticleExpiry } from "@/lib/content-retention";
 import type { ReviewDecision } from "@prisma/client";
 
@@ -10,6 +11,7 @@ export async function processReviewQueue(): Promise<{
   autoApproved: number;
   needsHuman: number;
   rejected: number;
+  ruleHits: number;
 }> {
   const pending = await prisma.scrapedIngest.findMany({
     where: { status: "RAW" },
@@ -21,9 +23,34 @@ export async function processReviewQueue(): Promise<{
   let autoApproved = 0;
   let needsHuman = 0;
   let rejected = 0;
+  let ruleHits = 0;
+  const rules = await loadActiveRules();
 
   for (const ingest of pending) {
     const result = reviewIngest(ingest.source, ingest);
+    const text = `${ingest.rawTitle} ${ingest.rawBody}`;
+    const fromCorrespondent = isCorrespondentIngest(ingest.rawUrl, ingest.source.name);
+    const draft = fromCorrespondent
+      ? await prisma.correspondentDraft.findFirst({ where: { ingestId: ingest.id }, select: { district: true, category: true } })
+      : null;
+    const district = draft?.district ?? inferDistrict(text);
+    const category =
+      draft?.category ?? resolveArticleCategory(text, ingest.source.type, ingest.source.targetSection);
+
+    const rule = pickRule(rules, {
+      district,
+      category,
+      score: result.score,
+      sourceTrust: ingest.source.trustLevel,
+      sourceKind: fromCorrespondent ? "correspondent" : "agent",
+    });
+    if (rule) {
+      ruleHits++;
+      const ruled = rule.action === "AUTO_PUBLISH" ? "AUTO_APPROVED" : rule.action === "QUEUE" ? "NEEDS_HUMAN" : "REJECTED";
+      // Correspondent reports always need an editor, whatever the rule says.
+      result.decision = fromCorrespondent && ruled === "AUTO_APPROVED" ? "NEEDS_HUMAN" : ruled;
+      result.notes.push(`Rule "${rule.name}" → ${result.decision}`);
+    }
 
     let decision: ReviewDecision;
     let status: "PENDING_REVIEW" | "APPROVED" | "REJECTED";
@@ -52,13 +79,17 @@ export async function processReviewQueue(): Promise<{
           agentScore: result.score,
           agentNotes: result.notes.join("\n"),
           decision,
+          ruleId: rule?.id,
           reviewedAt: decision !== "NEEDS_HUMAN" ? new Date() : null,
         },
       }),
       prisma.scrapedIngest.update({
         where: { id: ingest.id },
-        data: { status },
+        data: { status, district, category },
       }),
+      ...(rule
+        ? [prisma.automationRule.update({ where: { id: rule.id }, data: { hits: { increment: 1 }, lastHitAt: new Date() } })]
+        : []),
     ]);
   }
 
@@ -67,6 +98,7 @@ export async function processReviewQueue(): Promise<{
     autoApproved,
     needsHuman,
     rejected,
+    ruleHits,
   };
 }
 
@@ -89,9 +121,10 @@ export async function publishApprovedIngests(): Promise<number> {
     });
 
     const district =
-      draft?.district ?? inferDistrict(ingest.rawTitle + ingest.rawBody);
+      draft?.district ?? ingest.district ?? inferDistrict(ingest.rawTitle + " " + ingest.rawBody);
     const category =
       draft?.category ??
+      ingest.category ??
       resolveArticleCategory(
         ingest.rawTitle + " " + ingest.rawBody,
         ingest.source.type,

@@ -3,10 +3,10 @@
  */
 
 import { CORRESPONDENT_NETWORK, SITE_DOMAIN } from "@/lib/brand";
+import { DISTRICT_INFO } from "@/lib/geo";
+import { NORTH_BIHAR_DISTRICTS as REGION_DISTRICTS, PATNA_DISTRICT } from "@/lib/regions";
 
 export const CORRESPONDENT_SOURCE_NAME = CORRESPONDENT_NETWORK;
-
-import { NORTH_BIHAR_DISTRICTS as REGION_DISTRICTS, PATNA_DISTRICT } from "@/lib/regions";
 
 export const NORTH_BIHAR_DISTRICTS = REGION_DISTRICTS;
 
@@ -51,6 +51,19 @@ export const NORTH_BIHAR_KEYWORDS = [
   "सुपौल",
   "पूर्णिया",
   "मखाना",
+  "champaran",
+  "chhapra",
+  "hajipur",
+  "motihari",
+  "bettiah",
+  "naugachia",
+  "sonepur",
+  "चंपारण",
+  "छपरा",
+  "सिवान",
+  "गोपालगंज",
+  "वैशाली",
+  "बेगूसराय",
 ];
 
 export function scoreNorthBiharRelevance(text: string): {
@@ -92,13 +105,24 @@ export function isNorthBiharRelevant(
   return scoreNorthBiharRelevance(text).score >= minScore;
 }
 
+export const UNKNOWN_DISTRICT = "North Bihar";
+
+/**
+ * Picks the district with the most name/alias/HQ hits. Stories that only
+ * mention Patna map to Patna; nothing recognisable maps to UNKNOWN_DISTRICT
+ * so editors can tag it instead of it landing silently on one district.
+ */
 export function inferDistrict(text: string): string {
   const lower = text.toLowerCase();
-  if (lower.includes("patna")) return PATNA_DISTRICT;
-  for (const d of NORTH_BIHAR_DISTRICTS) {
-    if (lower.includes(d.toLowerCase())) return d;
+  let best: { name: string; hits: number } | null = null;
+  for (const d of DISTRICT_INFO) {
+    const needles = [d.name, d.nameHi, d.hq, ...d.aliases].map((n) => n.toLowerCase());
+    const hits = needles.reduce((n, needle) => (lower.includes(needle) ? n + 1 : n), 0);
+    if (hits > 0 && (!best || hits > best.hits)) best = { name: d.name, hits };
   }
-  return "Muzaffarpur";
+  if (best) return best.name;
+  if (lower.includes("patna") || lower.includes("पटना")) return PATNA_DISTRICT;
+  return UNKNOWN_DISTRICT;
 }
 
 export function inferCategory(text: string, sourceType?: string): string {

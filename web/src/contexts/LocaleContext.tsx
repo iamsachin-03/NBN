@@ -10,59 +10,73 @@ import {
 } from "react";
 import {
   DEFAULT_LOCALE,
+  LANGUAGES,
   LOCALE_COOKIE,
+  contentLocaleOf,
+  type Language,
   type Locale,
   type TranslationTree,
 } from "@/i18n/types";
 import { getMessages } from "@/i18n";
+import { getFeatureStrings, type FeatureStrings } from "@/i18n/features";
 
 type LocaleContextValue = {
+  /** Content locale (hi/en) — which story fields to show */
   locale: Locale;
+  /** UI language including Maithili and Bhojpuri */
+  language: Language;
   setLocale: (locale: Locale) => void;
+  setLanguage: (language: Language) => void;
   t: TranslationTree;
+  f: FeatureStrings;
 };
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
 
-function readCookieLocale(): Locale {
+const HTML_LANG: Record<Language, string> = { hi: "hi", en: "en", mai: "mai", bho: "bho" };
+
+function readCookieLanguage(): Language {
   if (typeof document === "undefined") return DEFAULT_LOCALE;
   const match = document.cookie
     .split("; ")
     .find((row) => row.startsWith(`${LOCALE_COOKIE}=`));
   const value = match?.split("=")[1];
-  return value === "en" || value === "hi" ? value : DEFAULT_LOCALE;
+  return LANGUAGES.some((l) => l.id === value) ? (value as Language) : DEFAULT_LOCALE;
 }
 
-function writeCookieLocale(locale: Locale) {
-  document.cookie = `${LOCALE_COOKIE}=${locale};path=/;max-age=31536000;SameSite=Lax`;
+function writeCookieLanguage(language: Language) {
+  document.cookie = `${LOCALE_COOKIE}=${language};path=/;max-age=31536000;SameSite=Lax`;
 }
 
 export function LocaleProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
+  const [language, setLanguageState] = useState<Language>(DEFAULT_LOCALE);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    setLocaleState(readCookieLocale());
+    setLanguageState(readCookieLanguage());
     setReady(true);
   }, []);
 
   useEffect(() => {
     if (!ready) return;
-    document.documentElement.lang = locale === "hi" ? "hi" : "en";
-  }, [locale, ready]);
+    document.documentElement.lang = HTML_LANG[language];
+  }, [language, ready]);
 
-  const setLocale = useCallback((next: Locale) => {
-    setLocaleState(next);
-    writeCookieLocale(next);
+  const setLanguage = useCallback((next: Language) => {
+    setLanguageState(next);
+    writeCookieLanguage(next);
   }, []);
 
   const value = useMemo(
     () => ({
-      locale,
-      setLocale,
-      t: getMessages(locale),
+      locale: contentLocaleOf(language),
+      language,
+      setLocale: setLanguage,
+      setLanguage,
+      t: getMessages(language),
+      f: getFeatureStrings(language),
     }),
-    [locale, setLocale]
+    [language, setLanguage]
   );
 
   return (

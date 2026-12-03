@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 @import "../styles/madhubani-theme.css";
+@import "../styles/experience.css";
 
 :root {
   --color-brand: #ea580c;

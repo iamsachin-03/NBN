@@ -26,7 +26,10 @@ const articleInclude = {
 
 export async function getPublishedArticles(opts?: {
   district?: string;
+  /** Any of these districts (division filter); ignored when `district` is set */
+  districts?: string[];
   category?: string;
+  excludeCategories?: string[];
   breaking?: boolean;
   featured?: boolean;
   limit?: number;
@@ -35,7 +38,11 @@ export async function getPublishedArticles(opts?: {
   if (await isPrototypeMode()) {
     let rows = getPrototypeArticleRows();
     if (opts?.district) rows = rows.filter((r) => r.district === opts.district);
+    else if (opts?.districts?.length) rows = rows.filter((r) => opts.districts!.includes(r.district));
     if (opts?.category) rows = rows.filter((r) => r.category === opts.category);
+    if (opts?.excludeCategories?.length) {
+      rows = rows.filter((r) => !opts.excludeCategories!.includes(r.category));
+    }
     if (opts?.breaking) rows = rows.filter((r) => r.breaking);
     if (opts?.search) {
       const q = opts.search.toLowerCase();
@@ -61,8 +68,16 @@ export async function getPublishedArticles(opts?: {
       { expiresAt: { gt: now } },
       { pinnedUntil: { gt: now } },
     ],
-    ...(opts?.district ? { district: opts.district } : {}),
-    ...(opts?.category ? { category: opts.category } : {}),
+    ...(opts?.district
+      ? { district: opts.district }
+      : opts?.districts?.length
+        ? { district: { in: opts.districts } }
+        : {}),
+    ...(opts?.category
+      ? { category: opts.category }
+      : opts?.excludeCategories?.length
+        ? { category: { notIn: opts.excludeCategories } }
+        : {}),
     ...(opts?.breaking ? { breaking: true } : {}),
   };
 
@@ -179,11 +194,17 @@ export async function getHomePageData() {
   };
 }
 
-export async function getJobsPageData() {
+function inDistricts<T extends { district: string }>(rows: T[], districts?: string[]): T[] {
+  return districts?.length ? rows.filter((r) => districts.includes(r.district)) : rows;
+}
+
+export async function getJobsPageData(districts?: string[]) {
   if (await isPrototypeMode()) {
     const p = getPrototypeJobsData();
-    return { ...p, db: false };
+    const featured = p.featured && inDistricts([p.featured], districts)[0];
+    return { ...p, jobs: inDistricts(p.jobs, districts), featured: featured ?? null, db: false };
   }
+  const districtWhere = districts?.length ? { district: { in: districts } } : {};
 
   if (!(await isDatabaseReady())) {
     return { jobs: [], featured: null, courses: [], db: false, prototype: false };
@@ -191,10 +212,10 @@ export async function getJobsPageData() {
 
   const [jobs, featured, courses] = await Promise.all([
     prisma.job.findMany({
-      where: { published: true, featured: false },
+      where: { published: true, featured: false, ...districtWhere },
       orderBy: { createdAt: "desc" },
     }),
-    prisma.job.findFirst({ where: { published: true, featured: true } }),
+    prisma.job.findFirst({ where: { published: true, featured: true, ...districtWhere } }),
     prisma.course.findMany({
       where: { published: true },
       orderBy: { createdAt: "desc" },
@@ -220,17 +241,17 @@ export async function getJobsPageData() {
   };
 }
 
-export async function getMarketplaceData() {
+export async function getMarketplaceData(districts?: string[]) {
   if (await isPrototypeMode()) {
     const p = getPrototypeMarketplaceData();
-    return { listings: p.listings, db: false, prototype: true };
+    return { listings: inDistricts(p.listings, districts), db: false, prototype: true };
   }
 
   if (!(await isDatabaseReady())) {
     return { listings: [], db: false, prototype: false };
   }
   const listings = await prisma.listing.findMany({
-    where: { published: true },
+    where: { published: true, ...(districts?.length ? { district: { in: districts } } : {}) },
     orderBy: { createdAt: "desc" },
   });
   return { listings: listings.map(mapListing), db: true, prototype: false };
