@@ -412,7 +412,7 @@ export const culturePillars: CulturePillar[] = [
     title: "Madhubani Art",
     emoji: "🎨",
     color: "bg-amber-50 border-amber-200",
-    excerpt: "UNESCO heritage — from village walls to global galleries.",
+    excerpt: "GI-tagged (2007) — from village walls to global galleries.",
   },
   {
     id: "cp2",
@@ -433,7 +433,7 @@ export const culturePillars: CulturePillar[] = [
     title: "Festival",
     emoji: "🎉",
     color: "bg-pink-50 border-pink-200",
-    excerpt: "Chhath Puja 2025 — ghats along the Kosi and Mahananda.",
+    excerpt: "Chhath — ghats along the Kosi, Bagmati and Mahananda.",
   },
 ];
 
@@ -442,19 +442,19 @@ export const uniquenessFacts: UniquenessFact[] = [
     id: "u1",
     title: "Makhana Capital",
     emoji: "🫘",
-    fact: "90% of world's makhana comes from Darbhanga-Sitamarhi ponds.",
+    fact: "Bihar grows most of India's makhana; Mithila Makhana is GI-tagged (2022).",
   },
   {
     id: "u2",
     title: "Madhubani Paintings",
     emoji: "🎨",
-    fact: "GI-tagged art form — exported to 40+ countries.",
+    fact: "GI-tagged art form (2007), born on Mithila's kohbar walls.",
   },
   {
     id: "u3",
     title: "Shahi Litchi",
     emoji: "🍒",
-    fact: "Muzaffarpur's pride — India's largest litchi producing district.",
+    fact: "Muzaffarpur's pride — GI-tagged (2018); Bihar leads India in litchi.",
   },
   {
     id: "u4",

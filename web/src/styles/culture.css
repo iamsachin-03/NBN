@@ -1,0 +1,62 @@
+/* Sanskriti Atlas — /culture */
+
+.culture-figure { position: relative; overflow: hidden; margin: 0; background: rgb(var(--cream-rgb) / 1); }
+.culture-figure--fill { position: absolute; inset: 0; }
+.culture-ai-chip {
+  position: absolute; right: 0.5rem; bottom: 0.5rem;
+  border-radius: 9999px; padding: 0.15rem 0.55rem;
+  background: rgb(28 25 23 / 0.72); color: #fafaf9;
+  font-size: 0.65rem; font-weight: 600; letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+.culture-hero { position: relative; min-height: min(78vh, 720px); overflow: hidden; border-radius: 1rem; isolation: isolate; }
+.culture-hero__shade {
+  position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.05) 20%, rgb(12 10 9 / 0.82) 100%);
+}
+.culture-hero__body { position: absolute; inset-inline: 0; bottom: 0; z-index: 2; padding: clamp(1.25rem, 4vw, 3rem); color: #fff; }
+.culture-hero__body h1 { text-shadow: 0 2px 16px rgb(0 0 0 / 0.5); }
+
+.culture-reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.culture-reveal.is-visible { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .culture-reveal { opacity: 1; transform: none; transition: none; }
+}
+html[data-audience="elder"] .culture-reveal { opacity: 1; transform: none; }
+
+.culture-listen {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  border: 2px solid currentColor; border-radius: 9999px;
+  padding: 0.3rem 0.8rem; font-size: 0.8rem; font-weight: 700;
+}
+html[data-audience="elder"] .culture-listen { font-size: 1.05rem; padding: 0.55rem 1.1rem; }
+
+.culture-zone-card { position: relative; display: block; overflow: hidden; border-radius: 0.9rem; aspect-ratio: 4 / 5; isolation: isolate; text-decoration: none; }
+.culture-zone-card img { transition: transform 0.6s ease; }
+.culture-zone-card:hover img, .culture-zone-card:focus-visible img { transform: scale(1.05); }
+.culture-zone-card__text { position: absolute; inset-inline: 0; bottom: 0; z-index: 2; padding: 1rem; color: #fff; background: linear-gradient(180deg, transparent, rgb(12 10 9 / 0.85) 45%); }
+
+.culture-month { scroll-snap-align: start; }
+.culture-months { scroll-snap-type: x mandatory; scrollbar-width: thin; }
+
+.culture-chapter-rail a[aria-current="true"] { color: rgb(var(--brand-rgb) / 1); font-weight: 700; border-color: rgb(var(--brand-rgb) / 1); }
+
+.culture-hotspot {
+  position: absolute; transform: translate(-50%, -50%);
+  width: 2.1rem; height: 2.1rem; border-radius: 9999px;
+  border: 3px solid #fff; background: rgb(var(--brand-rgb) / 0.85);
+  box-shadow: 0 0 0 3px rgb(0 0 0 / 0.35);
+  color: #fff; font-weight: 800; font-size: 0.8rem;
+}
+.culture-hotspot[aria-pressed="true"] { background: #15803d; transform: translate(-50%, -50%) scale(1.15); }
+@media (prefers-reduced-motion: no-preference) {
+  .culture-hotspot:not([aria-pressed="true"]) { animation: culture-pulse 2.4s ease-in-out infinite; }
+}
+@keyframes culture-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgb(0 0 0 / 0.35); }
+  50% { box-shadow: 0 0 0 9px rgb(var(--brand-rgb) / 0.25); }
+}
+html[data-audience="kids"] .culture-hotspot { width: 2.6rem; height: 2.6rem; }
+
+html[data-audience="elder"] .culture-story-grid { grid-template-columns: minmax(0, 1fr); }

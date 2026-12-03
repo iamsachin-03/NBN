@@ -23,7 +23,7 @@ export const en: TranslationTree = {
     pillars: {
       madhubani: {
         title: "Madhubani / Mithila painting",
-        desc: "GI-tagged art with bold black lines, vermillion, indigo, and sun motifs — from village walls to UNESCO recognition.",
+        desc: "GI-tagged art with bold black lines, vermillion, indigo, and sun motifs — from village walls to galleries worldwide.",
       },
       maithili: {
         title: "Maithili language",
