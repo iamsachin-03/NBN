@@ -221,7 +221,7 @@ async function main() {
     },
   });
 
-  await prisma.user.upsert({
+  const correspondent = await prisma.user.upsert({
     where: { email: correspondentEmail },
     update: { role: "CORRESPONDENT" },
     create: {
@@ -231,6 +231,33 @@ async function main() {
       role: "CORRESPONDENT",
     },
   });
+
+  await prisma.correspondentProfile.upsert({
+    where: { userId: correspondent.id },
+    update: {},
+    create: {
+      userId: correspondent.id,
+      slug: `field-correspondent-muzaffarpur-${correspondent.id.slice(-4)}`,
+      displayName: "Field Correspondent",
+      displayNameHi: "फील्ड संवाददाता",
+      district: "Muzaffarpur",
+      division: "tirhut",
+      bio: "Demo correspondent covering Muzaffarpur.",
+      languages: ["Hindi", "English"],
+      beats: ["Local", "Agriculture"],
+    },
+  });
+
+  // Starter rules: first match by priority wins; correspondent reports are capped at the queue in code.
+  const STARTER_RULES = [
+    { name: "Hold all crime stories for an editor", priority: 10, category: "Crime", action: "QUEUE" as const },
+    { name: "Auto-publish tier-1 government ≥ 0.75", priority: 20, sourceTrust: "TIER_1_GOV" as const, minScore: 0.75, action: "AUTO_PUBLISH" as const },
+    { name: "Reject anything below 0.40", priority: 90, maxScore: 0.4, action: "REJECT" as const },
+  ];
+  for (const rule of STARTER_RULES) {
+    const existing = await prisma.automationRule.findFirst({ where: { name: rule.name } });
+    if (!existing) await prisma.automationRule.create({ data: rule });
+  }
 
   for (const s of [...PRODUCTION_SOURCES, ...HISTORY_SOURCES]) {
     const existing = await prisma.verifiedSource.findFirst({

@@ -101,3 +101,16 @@ export async function getCorrespondentBySlug(slug: string) {
   });
   return { card, articles: articles.map((a) => mapArticleToNews(a)) };
 }
+
+export async function getMyDistrictStrip(district: string | null, audience: Audience) {
+  if (!district || !getDistrictByName(district)) return null;
+  const [articles, jobs] = await Promise.all([
+    getPublishedArticles({ districts: [district], limit: 3, excludeCategories: excludeFor(audience) }),
+    getJobsPageData([district]),
+  ]);
+  return {
+    district,
+    stories: articles.map((a) => mapArticleToNews(a)),
+    jobCount: jobs.jobs.length + (jobs.featured ? 1 : 0),
+  };
+}
