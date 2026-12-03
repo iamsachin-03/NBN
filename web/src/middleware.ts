@@ -49,5 +49,6 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
+  runtime: "nodejs",
   matcher: ["/admin/:path*", "/correspondent", "/correspondent/:path*", "/jobs/:path*", "/marketplace/:path*", "/api/jobs/:path*", "/api/marketplace/:path*"],
 };
