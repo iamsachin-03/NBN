@@ -24,7 +24,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const [googleEnabled, setGoogleEnabled] = useState(false);
 
   useEffect(() => {
-    fetch("/api/auth/providers")
+    fetch("/api/auth/capabilities")
       .then((r) => r.json())
       .then((data) => setGoogleEnabled(Boolean(data.google)))
       .catch(() => setGoogleEnabled(false));
