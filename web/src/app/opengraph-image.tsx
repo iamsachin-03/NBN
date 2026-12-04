@@ -6,7 +6,7 @@ export const alt = `${SITE_NAME} — verified news, jobs and culture from North 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const DISTRICTS = "Muzaffarpur · Darbhanga · Madhubani · Purnia · Saharsa · Champaran";
+const DISTRICTS = "Muzaffarpur · Darbhanga · Madhubani · Purnia · Saharsa";
 
 export default function OpengraphImage() {
   return new ImageResponse(
@@ -37,7 +37,7 @@ export default function OpengraphImage() {
             <div style={{ fontSize: 36, color: "#3f2a14", lineHeight: 1.25, maxWidth: 680 }}>
               Verified news, jobs, services and culture from Mithila, Tirhut, Kosi and Seemanchal
             </div>
-            <div style={{ fontSize: 24, color: BRAND_COLORS.amber, fontWeight: 600 }}>{DISTRICTS}</div>
+            <div style={{ fontSize: 24, color: BRAND_COLORS.amber, fontWeight: 600, maxWidth: 680 }}>{DISTRICTS}</div>
             <div style={{ fontSize: 26, color: "#6b4a26", marginTop: 8 }}>{SITE_DOMAIN}</div>
           </div>
         </div>
