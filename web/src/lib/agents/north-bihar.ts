@@ -132,37 +132,26 @@ export function inferDistrict(text: string): string {
   return UNKNOWN_DISTRICT;
 }
 
+/**
+ * Keyword rules in priority order. Leading `\b` stops matches inside other words ("department" is not art,
+ * "camp" is not an MP); short terms are bounded on both sides. Bare "government" is deliberately absent —
+ * every official release says it, and the source type decides those instead.
+ */
+const CATEGORY_RULES: [RegExp, string][] = [
+  [/\b(?:flood|embankment|roads?\b|bridge|highway|infrastructure|wrd\b)/i, "Infrastructure"],
+  [/\b(?:health|hospital|medical|aiims|opd\b)/i, "Health"],
+  [/\b(?:education|school|college|universit|bpsc|teacher|lnmu)/i, "Education"],
+  [/\b(?:agricultur|farmer|makhana|litchi|crops?\b|msp\b|fpos?\b)/i, "Agriculture"],
+  [/\b(?:business|startup|industr|trade\b|traders?\b|markets?\b|commerce|economy|msme|invest|export)/i, "Business"],
+  [/\b(?:crime|arrest|police)/i, "Crime"],
+  [/\b(?:history|heritage|ancient|vidyapati|archaeolog|dynast|colonial|monument|forts?\b|raj\b|excavat)/i, "History"],
+  [/\b(?:arts?\b|artist|artisan|madhubani|culture|cultural|festival|maithili)/i, "Culture"],
+  [/\b(?:election|polls?\b|polling|mlas?\b|mps?\b|cabinet)/i, "Politics"],
+];
+
 export function inferCategory(text: string, sourceType?: string): string {
-  const lower = text.toLowerCase();
-  if (/flood|embankment|road|bridge|highway|infrastructure|wrd/i.test(lower)) {
-    return "Infrastructure";
-  }
-  if (/health|hospital|medical|aiims|opd/i.test(lower)) return "Health";
-  if (/education|school|college|university|bpsc|teacher|lnmu/i.test(lower)) {
-    return "Education";
-  }
-  if (/agriculture|farmer|makhana|litchi|crop|msp|fpo/i.test(lower)) {
-    return "Agriculture";
-  }
-  if (
-    /business|startup|industry|trade|market|commerce|economy|msme|invest|export/i.test(
-      lower
-    )
-  ) {
-    return "Business";
-  }
-  if (/crime|arrest|police/i.test(lower)) return "Crime";
-  if (
-    /history|heritage|ancient|vidyapati|archaeolog|dynasty|colonial|monument|fort|raj\b|excavat/i.test(
-      lower
-    )
-  ) {
-    return "History";
-  }
-  if (/art|madhubani|culture|festival|maithili/i.test(lower)) return "Culture";
-  if (/election|poll|mla|mp|cabinet|govt|government/i.test(lower)) {
-    return "Politics";
-  }
+  const rule = CATEGORY_RULES.find(([pattern]) => pattern.test(text));
+  if (rule) return rule[1];
 
   switch (sourceType) {
     case "GOVERNMENT":
