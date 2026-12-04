@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { otpDelivery } from "@/lib/auth/otp";
 
 export async function GET() {
   const googleEnabled = Boolean(
@@ -8,6 +9,6 @@ export async function GET() {
 
   return NextResponse.json({
     google: googleEnabled,
-    phone: process.env.OTP_DEV_MODE === "true" || Boolean(process.env.SMS_PROVIDER),
+    phone: otpDelivery() !== "unavailable",
   });
 }

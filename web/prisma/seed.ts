@@ -7,6 +7,7 @@ import { parseVideoUrl } from "../src/lib/video-url";
 import { SITE_NAME } from "../src/lib/brand";
 import { hashPassword } from "../src/lib/auth/password";
 import { syncSources } from "./seed-sources";
+import { shouldSeedTestAdmin, TEST_ADMIN_EMAIL } from "../src/lib/auth/test-account";
 
 const prisma = new PrismaClient();
 
@@ -28,18 +29,20 @@ async function main() {
     },
   });
 
-  // Development-only convenience account. Change or remove this before public launch.
-  await prisma.user.upsert({
-    where: { email: "test@northbiharnow.local" },
-    update: { role: "ADMIN", passwordHash: await hashPassword("test") },
-    create: {
-      email: "test@northbiharnow.local",
-      emailVerified: new Date(),
-      name: "Test Admin",
-      role: "ADMIN",
-      passwordHash: await hashPassword("test"),
-    },
-  });
+  if (shouldSeedTestAdmin()) {
+    await prisma.user.upsert({
+      where: { email: TEST_ADMIN_EMAIL },
+      update: { role: "ADMIN", passwordHash: await hashPassword("test") },
+      create: {
+        email: TEST_ADMIN_EMAIL,
+        emailVerified: new Date(),
+        name: "Test Admin",
+        role: "ADMIN",
+        passwordHash: await hashPassword("test"),
+      },
+    });
+    console.info(`Seeded development login ${TEST_ADMIN_EMAIL} / test (SEED_TEST_ADMIN=true).`);
+  }
 
   await prisma.user.upsert({
     where: { email: editorEmail },
