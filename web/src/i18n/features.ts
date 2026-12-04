@@ -97,6 +97,21 @@ const en = {
     noListingsTitle: "No listings in this area yet",
     noListingsBody: "Be the first to list a product from your district below.",
   },
+  search: {
+    open: "Search",
+    title: "Search North Bihar Now",
+    placeholder: "Search news, districts, services, culture…",
+    submit: "Search",
+    hint: "Search in Hindi or English — try “makhana”, “दरभंगा”, “certificate” or “Sikki”.",
+    tooShort: "Type at least 2 letters.",
+    results: "results for",
+    noneTitle: "Nothing found",
+    noneBody: "Check the spelling, try fewer words, or search the district name in Hindi or English.",
+    latestNews: "Showing the latest matching stories.",
+    groups: { districts: "Districts", news: "News", services: "Government services", culture: "Culture", jobs: "Jobs", videos: "Videos" },
+    external: "Official site",
+    popular: "Popular searches",
+  },
 };
 
 export type FeatureStrings = typeof en;
@@ -196,6 +211,21 @@ const hi: FeatureStrings = {
     noJobsBody: "सत्यापित होते ही नई सरकारी और निजी नौकरियाँ जोड़ी जाती हैं।",
     noListingsTitle: "इस क्षेत्र में अभी कोई लिस्टिंग नहीं",
     noListingsBody: "नीचे अपने ज़िले का पहला उत्पाद लिस्ट करें।",
+  },
+  search: {
+    open: "खोजें",
+    title: "नॉर्थ बिहार नाउ पर खोजें",
+    placeholder: "खबर, ज़िला, सेवाएँ, संस्कृति खोजें…",
+    submit: "खोजें",
+    hint: "हिंदी या अंग्रेज़ी में खोजें — जैसे “मखाना”, “Darbhanga”, “certificate” या “सिक्की”।",
+    tooShort: "कम से कम 2 अक्षर लिखें।",
+    results: "नतीजे —",
+    noneTitle: "कुछ नहीं मिला",
+    noneBody: "वर्तनी जाँचें, कम शब्द लिखें, या ज़िले का नाम हिंदी या अंग्रेज़ी में खोजें।",
+    latestNews: "सबसे ताज़ा मिलती-जुलती खबरें दिखाई जा रही हैं।",
+    groups: { districts: "ज़िले", news: "समाचार", services: "सरकारी सेवाएँ", culture: "संस्कृति", jobs: "नौकरियाँ", videos: "वीडियो" },
+    external: "आधिकारिक साइट",
+    popular: "लोकप्रिय खोजें",
   },
 };
 
