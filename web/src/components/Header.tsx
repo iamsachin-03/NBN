@@ -11,6 +11,7 @@ import { ElderNav } from "./experience/ElderNav";
 import { AccountMenu } from "./header/AccountMenu";
 import { MainNav } from "./header/MainNav";
 import { MobileMenu } from "./header/MobileMenu";
+import { SearchButton } from "./header/SearchButton";
 import { useExperience } from "@/contexts/ExperienceContext";
 import { districtHref, districtLabel, getDistrictByName } from "@/lib/geo";
 
@@ -49,6 +50,7 @@ export function Header() {
                   📍 {districtLabel(myDistrict.name, locale === "hi")}
                 </Link>
               )}
+              <SearchButton />
               <AccessibilityPanel />
               <div className="hidden items-center gap-2 sm:flex">
                 <ThemeToggle />

@@ -1,5 +1,6 @@
 import { prisma, isDatabaseReady } from "@/lib/db/prisma";
 import { isPrototypeMode } from "@/lib/prototype";
+import { articleSearchWhere, isSearchable, matchesAllTokens, searchTokens } from "@/lib/search/query";
 import {
   getPrototypeAdTiers,
   getPrototypeArticleBySlug,
@@ -44,13 +45,9 @@ export async function getPublishedArticles(opts?: {
       rows = rows.filter((r) => !opts.excludeCategories!.includes(r.category));
     }
     if (opts?.breaking) rows = rows.filter((r) => r.breaking);
-    if (opts?.search) {
-      const q = opts.search.toLowerCase();
-      rows = rows.filter(
-        (r) =>
-          r.title.toLowerCase().includes(q) ||
-          r.excerpt.toLowerCase().includes(q)
-      );
+    if (opts?.search && isSearchable(opts.search)) {
+      const tokens = searchTokens(opts.search);
+      rows = rows.filter((r) => matchesAllTokens(tokens, [r.title, r.titleHindi, r.excerpt, r.excerptHindi, r.district]));
     }
     if (opts?.featured && rows.length > 0) {
       return [rows.find((r) => r.breaking) ?? rows[0]];
@@ -79,9 +76,10 @@ export async function getPublishedArticles(opts?: {
         ? { category: { notIn: opts.excludeCategories } }
         : {}),
     ...(opts?.breaking ? { breaking: true } : {}),
+    ...(opts?.search && isSearchable(opts.search) ? articleSearchWhere(searchTokens(opts.search)) : {}),
   };
 
-  let articles = await prisma.article.findMany({
+  const articles = await prisma.article.findMany({
     where,
     orderBy: { publishedAt: "desc" },
     take: opts?.limit ?? 50,
@@ -92,15 +90,6 @@ export async function getPublishedArticles(opts?: {
     const featured =
       articles.find((a) => a.breaking) ?? articles[0];
     return [featured];
-  }
-
-  if (opts?.search) {
-    const q = opts.search.toLowerCase();
-    articles = articles.filter(
-      (a) =>
-        a.title.toLowerCase().includes(q) ||
-        a.excerpt.toLowerCase().includes(q)
-    );
   }
 
   return articles;
