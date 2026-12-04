@@ -9,9 +9,6 @@ import {
   cultureStories,
   featuredArticle,
   featuredJob,
-  historyFacts,
-  historyPillars,
-  historyStories,
   jobs,
   livePoll,
   livePollEn,
@@ -145,15 +142,6 @@ export function getPrototypeCultureData() {
     pillars: culturePillars,
     facts: uniquenessFacts,
     stories: cultureStories,
-    prototype: true,
-  };
-}
-
-export function getPrototypeHistoryData() {
-  return {
-    pillars: historyPillars,
-    facts: historyFacts,
-    stories: historyStories,
     prototype: true,
   };
 }

@@ -7,7 +7,6 @@ import {
   getPrototypeArticleRows,
   getPrototypeBreaking,
   getPrototypeCultureData,
-  getPrototypeHistoryData,
   getPrototypeHomeData,
   getPrototypeJobsData,
   getPrototypeMarketplaceData,
@@ -17,7 +16,7 @@ import { mapArticleToNews, mapArticleToTopStory } from "@/lib/mappers/article";
 import { mapJob } from "@/lib/mappers/job";
 import { mapListing } from "@/lib/mappers/listing";
 import { mapVideoToClip } from "@/lib/mappers/video";
-import type { CourseListing, CulturePillar, CultureStory, HistoryFact, HistoryPillar, HistoryStory, UniquenessFact, VideoClip, WeatherSnapshot } from "@/lib/types";
+import type { CourseListing, CulturePillar, CultureStory, UniquenessFact, VideoClip, WeatherSnapshot } from "@/lib/types";
 import type { PollOption } from "@/lib/types";
 
 const articleInclude = {
@@ -305,61 +304,6 @@ export async function getCultureData() {
       sourceNote: s.sourceNote ?? undefined,
       sourceNoteHindi: s.sourceNoteHindi ?? undefined,
       sort: s.sort,
-    })),
-    db: true,
-    prototype: false,
-  };
-}
-
-export async function getHistoryData() {
-  if (await isPrototypeMode()) {
-    const p = getPrototypeHistoryData();
-    return { ...p, db: false };
-  }
-
-  if (!(await isDatabaseReady())) {
-    return {
-      pillars: [] as HistoryPillar[],
-      facts: [] as HistoryFact[],
-      stories: [] as HistoryStory[],
-      db: false,
-      prototype: false,
-    };
-  }
-
-  const [pillars, facts, stories] = await Promise.all([
-    prisma.historyPillar.findMany({ orderBy: { sort: "asc" } }),
-    prisma.historyFact.findMany({ orderBy: { sort: "asc" } }),
-    prisma.historyStory.findMany({
-      where: { published: true },
-      orderBy: { id: "asc" },
-    }),
-  ]);
-
-  return {
-    pillars: pillars.map((p) => ({
-      id: p.id,
-      title: p.title,
-      emoji: p.emoji,
-      color: p.color,
-      excerpt: p.excerpt,
-    })),
-    facts: facts.map((f) => ({
-      id: f.id,
-      title: f.title,
-      emoji: f.emoji,
-      fact: f.fact,
-      detail: f.detail || undefined,
-      undisclosed: f.undisclosed,
-    })),
-    stories: stories.map((s) => ({
-      id: s.id,
-      title: s.title,
-      era: s.era as HistoryStory["era"],
-      excerpt: s.excerpt,
-      detail: s.detail || undefined,
-      readMinutes: s.readMinutes ?? undefined,
-      featured: s.featured,
     })),
     db: true,
     prototype: false,
