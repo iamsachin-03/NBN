@@ -11,6 +11,7 @@ import {
 import { ContentFreshnessBadge } from "@/components/ContentFreshnessBadge";
 import { ContentTimestamp } from "@/components/ContentTimestamp";
 import { SourceTooltip } from "@/components/SourceTooltip";
+import { ShareBar } from "@/components/ShareBar";
 
 export function ArticleDetail({
   article,
@@ -59,6 +60,7 @@ export function ArticleDetail({
         className="text-sm"
       />
       <p className="text-sm text-gray-500">{article.correspondent}</p>
+      <ShareBar path={`/news/${article.slug}`} title={title} />
 
       <div className="prose prose-sm max-w-none text-gray-700">
         {body.split("\n\n").map((para, i) => (
