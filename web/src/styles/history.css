@@ -1,0 +1,36 @@
+/* Itihas Atlas — /history (builds on culture.css) */
+
+.history-era-card { aspect-ratio: 4 / 5; }
+
+.history-badge {
+  display: inline-flex; align-items: center; gap: 0.25rem;
+  border-radius: 9999px; padding: 0.1rem 0.55rem;
+  background: rgb(231 229 228); color: rgb(68 64 60);
+  font-size: 0.68rem; font-weight: 700;
+}
+.dark .history-badge { background: rgb(68 64 60); color: rgb(231 229 228); }
+.history-badge--tradition { background: rgb(254 243 199); color: rgb(146 64 14); }
+.history-badge--status { background: rgb(220 252 231); color: rgb(22 101 52); }
+
+.history-timeline { position: relative; display: grid; gap: 0.25rem; }
+.history-timeline::before {
+  content: ""; position: absolute; top: 0.4rem; bottom: 0.4rem; left: 7.25rem; width: 2px;
+  background: rgb(var(--brand-rgb) / 0.35);
+}
+.history-timeline__item { position: relative; display: grid; grid-template-columns: 6.5rem 1fr; gap: 1.5rem; padding: 0.6rem 0; }
+.history-timeline__item::before {
+  content: ""; position: absolute; left: calc(7.25rem - 5px); top: 1rem; width: 12px; height: 12px;
+  border-radius: 9999px; background: rgb(var(--brand-rgb) / 1); box-shadow: 0 0 0 3px rgb(var(--cream-rgb) / 1);
+}
+.history-timeline__when { text-align: right; font-weight: 800; font-size: 0.85rem; line-height: 1.3; color: rgb(var(--brand-rgb) / 1); padding-top: 0.15rem; }
+
+@media (max-width: 480px) {
+  .history-timeline::before { left: 0.35rem; }
+  .history-timeline__item { grid-template-columns: 1fr; gap: 0.15rem; padding-left: 1.5rem; }
+  .history-timeline__item::before { left: 0; top: 0.85rem; }
+  .history-timeline__when { text-align: left; }
+}
+
+html[data-audience="elder"] .history-timeline__when { font-size: 1.05rem; }
+html[data-audience="elder"] .history-timeline__body { font-size: 1.15rem; }
+html[data-audience="elder"] .history-badge { font-size: 0.85rem; }

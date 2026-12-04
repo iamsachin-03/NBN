@@ -5,6 +5,7 @@
 @import "../styles/madhubani-theme.css";
 @import "../styles/experience.css";
 @import "../styles/culture.css";
+@import "../styles/history.css";
 
 :root {
   --color-brand: #ea580c;

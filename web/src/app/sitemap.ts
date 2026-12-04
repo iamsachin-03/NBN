@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { ART_FORMS, CULTURE_ZONES } from "@/data/culture-atlas";
+import { HISTORY_ERAS } from "@/data/history-atlas";
 import { isDatabaseReady, prisma } from "@/lib/db/prisma";
 import { DISTRICT_INFO, DIVISIONS, districtHref, divisionHref } from "@/lib/geo";
 import { absoluteUrl } from "@/lib/seo";
@@ -65,6 +66,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const culture: Entry[] = [
     ...CULTURE_ZONES.map((z) => ({ url: absoluteUrl(`/culture/${z.id}`), changeFrequency: "monthly" as const, priority: 0.5 })),
     ...ART_FORMS.map((a) => ({ url: absoluteUrl(`/culture/art/${a.id}`), changeFrequency: "monthly" as const, priority: 0.5 })),
+    ...HISTORY_ERAS.map((e) => ({ url: absoluteUrl(`/history/${e.id}`), changeFrequency: "monthly" as const, priority: 0.5 })),
   ];
   return [...pages, ...regions, ...culture, ...(await databaseEntries())];
 }
