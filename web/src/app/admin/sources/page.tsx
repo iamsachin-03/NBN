@@ -12,6 +12,34 @@ interface Source {
   targetSection?: string;
   licenseRef: string | null;
   isActive: boolean;
+  scrapePath: string | null;
+  rssUrl: string | null;
+  lastFetchedAt: string | null;
+  lastFetchOkAt: string | null;
+  lastFetchError: string | null;
+  failureStreak: number;
+}
+
+function ago(iso: string | null) {
+  if (!iso) return "never";
+  const min = Math.round((Date.now() - new Date(iso).getTime()) / 60_000);
+  if (min < 60) return `${min} min ago`;
+  if (min < 48 * 60) return `${Math.round(min / 60)} h ago`;
+  return `${Math.round(min / 1440)} d ago`;
+}
+
+function SourceHealth({ s }: { s: Source }) {
+  if (s.lastFetchError) {
+    return (
+      <p className={`mt-1 text-xs ${s.isActive ? "text-red-700 dark:text-red-400" : "text-stone-500"}`}>
+        {s.isActive ? `⚠ Failing${s.failureStreak > 1 ? ` (${s.failureStreak} runs in a row)` : ""}: ` : ""}
+        {s.lastFetchError}
+        {s.lastFetchOkAt && ` · last success ${ago(s.lastFetchOkAt)}`}
+      </p>
+    );
+  }
+  if (!s.lastFetchedAt) return <p className="mt-1 text-xs text-stone-500">Not fetched yet</p>;
+  return <p className="mt-1 text-xs text-emerald-700 dark:text-emerald-400">✓ Fetched {ago(s.lastFetchOkAt)}</p>;
 }
 
 const SOURCE_TARGETS = ["NEWS", "HISTORY"];
@@ -218,16 +246,17 @@ export default function SourcesAdminPage() {
         {sources.map((s) => (
           <li
             key={s.id}
-            className="rounded-xl border border-gray-200 bg-white p-4 flex justify-between"
+            className="flex justify-between gap-3 rounded-xl border border-gray-200 bg-white p-4"
           >
-            <div>
+            <div className="min-w-0">
               <p className="font-bold">{s.name}</p>
-              <p className="text-sm text-gray-600">{s.baseUrl}</p>
+              <p className="break-all text-sm text-gray-600">{s.rssUrl ?? `${s.baseUrl}${s.scrapePath && s.scrapePath !== "/" ? s.scrapePath : ""}`}</p>
               <p className="text-xs text-gray-500">
                 {s.type} · {s.trustLevel}
                 {s.targetSection === "HISTORY" && " · History pulls"}
                 {s.licenseRef && ` · ${s.licenseRef}`}
               </p>
+              <SourceHealth s={s} />
             </div>
             <span
               className={`text-xs font-bold ${

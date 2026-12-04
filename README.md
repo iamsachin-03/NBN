@@ -10,12 +10,22 @@
 docker compose up -d          # Postgres + Redis
 cp web/.env.example web/.env.local  # AUTH_SECRET, Google OIDC, AGENT_CRON_SECRET, Razorpay
 npm install
-npm run db:migrate            # or: cd web && npx prisma db push
+npm run db:deploy             # apply prisma/migrations
 npm run db:seed
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) · Admin: `/admin/control` (ADMIN role)
+
+### Database migrations
+
+Schema changes go through Prisma Migrate: edit `web/prisma/schema.prisma`, then `npm run db:migrate` (creates a migration under `web/prisma/migrations/` and applies it locally). Commit the migration; servers apply it with `npm run db:deploy`.
+
+A database created earlier with `prisma db push` already has the schema — mark the baseline as applied once with `npm run db:baseline --prefix web`, then use `db:deploy` as normal.
+
+### Checks
+
+`npm run typecheck --prefix web`, `npm run lint --prefix web` and `npm test` run in CI (`.github/workflows/ci.yml`) along with a migration and production build check.
 
 See [BACKEND.md](BACKEND.md) for agents, versioning, APIs, and ~1L traffic notes.
 See [LAPTOP_HOSTING.md](LAPTOP_HOSTING.md) to run everything on your laptop (₹0 hosting).

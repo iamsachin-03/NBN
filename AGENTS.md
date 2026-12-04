@@ -78,7 +78,16 @@ curl -X POST http://localhost:3000/api/agents/publish \
   -H "x-cron-secret: $AGENT_CRON_SECRET"
 ```
 
-## Full pipeline (cron every 2–4 hours)
+## Schedules (no cron needed on a single host)
+
+In production the server ticks agent schedules itself every 5 minutes (`NBN_SCHEDULER`, see `web/src/lib/automation/in-process.ts`):
+the full pipeline every 3 h, history daily, and a standalone **publish step every 15 min** so approved items go live without waiting for a fetch.
+Set `NBN_SCHEDULER=off` on multi-instance hosts and call `POST /api/agents/tick` from one cron instead.
+`/admin/automation` turns red when approved stories wait more than 30 minutes or a source keeps failing.
+
+Source endpoints live in `web/prisma/seed-sources.ts`; `npm run sources:sync` re-applies them to an existing database.
+
+## Full pipeline (manual / legacy cron)
 
 ```bash
 npm run agents:daily

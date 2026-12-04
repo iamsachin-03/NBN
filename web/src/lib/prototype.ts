@@ -5,6 +5,8 @@ export const PROTOTYPE_COOKIE = "uttarbaat_prototype";
 /** Server: use dummy/mock content instead of database. */
 export async function isPrototypeMode(): Promise<boolean> {
   if (process.env.PROTOTYPE_MODE === "true") return true;
+  // A hand-set cookie must not swap a production site to demo content.
+  if (!isPrototypeToggleAllowed()) return false;
   const store = await cookies();
   return store.get(PROTOTYPE_COOKIE)?.value === "1";
 }

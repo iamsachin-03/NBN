@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
+import { limitByIp } from "@/lib/security/request";
 import { prisma, isDatabaseReady } from "@/lib/db/prisma";
 import { createRazorpayOrder, isRazorpayConfigured } from "@/lib/razorpay";
 
 export async function POST(request: Request) {
+  const limited = await limitByIp(request, "ad-order", 10, 3600);
+  if (limited) return limited;
+
   if (!(await isDatabaseReady())) {
     return NextResponse.json({ error: "Database unavailable" }, { status: 503 });
   }
