@@ -51,7 +51,7 @@ chmod +x scripts/laptop-setup.sh scripts/laptop-agents-cron.sh
 Or manually:
 
 ```bash
-npm run laptop:setup    # docker + db push + seed + build
+npm run laptop:setup    # docker + migrations + seed + build
 ```
 
 ---
@@ -141,11 +141,13 @@ npm run laptop:build
 # restart npm run laptop:start
 ```
 
-Schema changes:
+Schema changes (after pulling new migrations):
 
 ```bash
-cd web && npx prisma db push
+cd web && npm run db:deploy
 ```
+
+A laptop set up before migrations existed (schema created by `db push`) needs a one-time `npm run db:baseline --prefix web` first.
 
 ---
 

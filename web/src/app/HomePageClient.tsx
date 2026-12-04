@@ -13,6 +13,7 @@ import { ContentFeedMeta } from "@/components/ContentFeedMeta";
 import { GovQuickLinks } from "@/components/platform/GovQuickLinks";
 import { CultureTeaser } from "@/components/platform/CultureTeaser";
 import { SegmentBadge } from "@/components/SegmentBadge";
+import { EmptyState } from "@/components/EmptyState";
 import { useLocale } from "@/contexts/LocaleContext";
 import type {
   NewsArticle,
@@ -40,7 +41,7 @@ export function HomePageClient({
   weather: WeatherSnapshot[];
   prototype?: boolean;
 }) {
-  const { t } = useLocale();
+  const { t, f } = useLocale();
 
   return (
     <div className="space-y-6">
@@ -57,9 +58,12 @@ export function HomePageClient({
             {featured ? (
               <HeroBanner article={featured} />
             ) : (
-              <div className="madhubani-panel text-center text-sm text-stone-500">
-                No featured story yet. Run seed or agents pipeline.
-              </div>
+              <EmptyState
+                icon="🗞️"
+                title={f.empty.featuredTitle}
+                body={f.empty.featuredBody}
+                action={{ href: "/news", label: f.empty.browseNews }}
+              />
             )}
           </section>
 

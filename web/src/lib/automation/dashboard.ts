@@ -20,6 +20,7 @@ export async function getAutomationDashboard() {
       prisma.correspondentDraft.count({ where: { status: { in: ["SUBMITTED", "PROCESSING", "IN_REVIEW"] } } }),
       prisma.correspondentProfile.count({ where: { status: "PENDING" } }),
     ]);
+  const pipelineHealth = await getPipelineHealth();
 
   const byStatus = Object.fromEntries(statusGroups.map((g) => [g.status, g._count._all])) as Record<string, number>;
   const byDecision = Object.fromEntries(decisionGroups.map((g) => [g.decision, g._count._all])) as Record<string, number>;
@@ -51,6 +52,35 @@ export async function getAutomationDashboard() {
     })),
     draftsWaiting,
     correspondentsPending,
+    pipelineHealth,
+  };
+}
+
+const STALE_BACKLOG_MS = 30 * 60 * 1000;
+
+/** Approved stories waiting to go live, and official sources that keep failing. */
+export async function getPipelineHealth() {
+  const [approvedWaiting, oldestApproved, lastPublished, failingSources] = await Promise.all([
+    prisma.scrapedIngest.count({ where: { status: "APPROVED", articleId: null } }),
+    prisma.scrapedIngest.findFirst({
+      where: { status: "APPROVED", articleId: null },
+      orderBy: { scrapedAt: "asc" },
+      select: { scrapedAt: true },
+    }),
+    prisma.article.findFirst({ where: { published: true }, orderBy: { publishedAt: "desc" }, select: { publishedAt: true } }),
+    prisma.verifiedSource.findMany({
+      where: { isActive: true, failureStreak: { gt: 0 } },
+      orderBy: { failureStreak: "desc" },
+      select: { id: true, name: true, lastFetchError: true, failureStreak: true, lastFetchOkAt: true },
+    }),
+  ]);
+  const backlogStale = Boolean(oldestApproved && Date.now() - oldestApproved.scrapedAt.getTime() > STALE_BACKLOG_MS);
+  return {
+    approvedWaiting,
+    backlogStale,
+    oldestApprovedAt: oldestApproved?.scrapedAt.toISOString() ?? null,
+    lastPublishedAt: lastPublished?.publishedAt?.toISOString() ?? null,
+    failingSources: failingSources.map((s) => ({ ...s, lastFetchOkAt: s.lastFetchOkAt?.toISOString() ?? null })),
   };
 }
 

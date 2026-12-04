@@ -1,13 +1,9 @@
 import { NextResponse } from "next/server";
+import { hasCronSecret } from "@/lib/security/request";
 import { auth, isAdmin } from "@/auth";
 import { prisma, isDatabaseReady } from "@/lib/db/prisma";
 import { runFullPipeline } from "@/lib/agents/pipeline";
 
-function authorizeCron(request: Request): boolean {
-  const secret = process.env.AGENT_CRON_SECRET;
-  if (!secret) return false;
-  return request.headers.get("x-cron-secret") === secret;
-}
 
 export async function POST(request: Request) {
   if (!(await isDatabaseReady())) {
@@ -15,7 +11,7 @@ export async function POST(request: Request) {
   }
 
   const session = await auth();
-  const cronOk = authorizeCron(request);
+  const cronOk = hasCronSecret(request);
   if (!cronOk && !isAdmin(session?.user?.role)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }

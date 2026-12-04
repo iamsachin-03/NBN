@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { limitByIp } from "@/lib/security/request";
 import { z } from "zod";
 import { prisma, isDatabaseReady } from "@/lib/db/prisma";
 import { hashPassword } from "@/lib/auth/password";
@@ -14,6 +15,9 @@ const schema = z.object({
 });
 
 export async function POST(request: Request) {
+  const limited = await limitByIp(request, "register", 5, 3600);
+  if (limited) return limited;
+
   if (!(await isDatabaseReady())) return NextResponse.json({ error: "Database unavailable" }, { status: 503 });
   try {
     const input = schema.parse(await request.json());

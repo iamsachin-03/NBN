@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { RegionFilterBar } from "@/components/regions/RegionFilterBar";
 import type { CourseListing, JobListing } from "@/lib/types";
 import { StaticSectionNotice } from "@/components/ContentFeedMeta";
 import { DirectoryPostedAt } from "@/components/ContentTimestamp";
 import { SegmentBadge } from "@/components/SegmentBadge";
+import { EmptyState } from "@/components/EmptyState";
 import { useLocale } from "@/contexts/LocaleContext";
 
 type Filter = "all" | "government" | "private" | "startup" | "course";
@@ -25,7 +27,7 @@ export function JobsPageClient({
   featured: JobListing | null;
   courses: CourseListing[];
 }) {
-  const { t } = useLocale();
+  const { t, f } = useLocale();
   const [filter, setFilter] = useState<Filter>("all");
 
   const filters: { id: Filter; label: string }[] = [
@@ -54,18 +56,18 @@ export function JobsPageClient({
       <StaticSectionNotice section="jobs" />
       <RegionFilterBar />
       <div className="flex flex-wrap gap-2">
-        {filters.map((f) => (
+        {filters.map((opt) => (
           <button
-            key={f.id}
+            key={opt.id}
             type="button"
-            onClick={() => setFilter(f.id)}
+            onClick={() => setFilter(opt.id)}
             className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
-              filter === f.id
+              filter === opt.id
                 ? "bg-brand text-white"
-                : "border border-gray-300 text-gray-700 hover:bg-gray-50"
+                : "border border-stone-300 text-stone-700 hover:bg-stone-50 dark:border-stone-600 dark:text-stone-200 dark:hover:bg-stone-800"
             }`}
           >
-            {f.label}
+            {opt.label}
           </button>
         ))}
       </div>
@@ -84,20 +86,24 @@ export function JobsPageClient({
               {featured.deadline && (
                 <p className="text-sm opacity-80">Deadline: {featured.deadline}</p>
               )}
-              <button
-                type="button"
-                className="mt-4 rounded bg-white px-5 py-2 text-sm font-bold text-brand"
+              <Link
+                href="/services"
+                className="mt-4 inline-block rounded bg-white px-5 py-2 text-sm font-bold text-brand"
               >
-                Apply on BPSC
-              </button>
+                Official notice & apply →
+              </Link>
             </div>
           )}
 
-          <ul className="space-y-3">
-            {jobListings.map((job) => (
-              <JobCard key={job.id} job={job} />
-            ))}
-          </ul>
+          {jobListings.length === 0 ? (
+            <EmptyState icon="💼" title={f.empty.noJobsTitle} body={f.empty.noJobsBody} />
+          ) : (
+            <ul className="space-y-3">
+              {jobListings.map((job) => (
+                <JobCard key={job.id} job={job} />
+              ))}
+            </ul>
+          )}
         </>
       )}
 
@@ -135,12 +141,12 @@ export function JobsPageClient({
         <p className="mt-2 text-sm text-gray-600">
           Reach 50,000+ job seekers across North Bihar
         </p>
-        <button
-          type="button"
-          className="mt-4 rounded-lg bg-brand px-6 py-2.5 text-sm font-bold text-white hover:bg-brand-dark"
+        <Link
+          href="/advertise"
+          className="mt-4 inline-block rounded-lg bg-brand px-6 py-2.5 text-sm font-bold text-white hover:bg-brand-dark"
         >
           Post a Listing
-        </button>
+        </Link>
       </div>
     </div>
   );
