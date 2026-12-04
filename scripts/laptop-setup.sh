@@ -24,8 +24,8 @@ if [[ ! -f .env ]]; then
   grep '^DATABASE_URL=' .env.local > .env || echo 'DATABASE_URL="postgresql://uttarbaat:uttarbaat_dev@localhost:5433/uttarbaat"' > .env
 fi
 
-echo "==> Applying database schema..."
-npx prisma db push
+echo "==> Applying database migrations..."
+npx prisma migrate deploy
 
 echo "==> Seeding admin, sources, ad tiers..."
 npm run db:seed
