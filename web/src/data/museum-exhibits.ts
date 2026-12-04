@@ -71,10 +71,10 @@ export const MUSEUM_EXHIBITS: MuseumExhibit[] = [
     summaryHindi:
       "पवित्र ज्यामिति, कमल के ताल और तोते दुल्हन के कक्ष को सजाते हैं — हर विवाह पर नया सजाया जाने वाला अस्थायी संग्रहालय।",
     story:
-      "Before a Maithil wedding, women paint the kohbar ghar with symbols of fertility, cosmos, and lineage: bamboo groves, tortoises, fish, and the sun-moon pair. Unlike canvas Madhubani sold in galleries, kohbar walls are ritually destroyed or whitewashed after the ceremony — making each wedding a fleeting exhibition.\n\nMaster artists like Sita Devi and Ganga Devi brought wall vocabulary to paper; UNESCO's 2023 listing of Madhubani art recognises both forms. Walking villages near Jitwarpur and Ranti, visitors still find freshly painted chambers each winter wedding season.",
+      "Before a Maithil wedding, women paint the kohbar ghar with symbols of fertility, cosmos, and lineage: bamboo groves, tortoises, fish, and the sun-moon pair. Unlike canvas Madhubani sold in galleries, kohbar walls are ritually destroyed or whitewashed after the ceremony — making each wedding a fleeting exhibition.\n\nMaster artists like Sita Devi and Ganga Devi brought wall vocabulary to paper; Madhubani painting's 2007 GI registration covers the craft in both forms. Walking villages near Jitwarpur and Ranti, visitors still find freshly painted chambers each winter wedding season.",
     storyHindi:
       "मैथिल विवाह से पहले महिलाएँ कोहबर घर में उ fertility, ब्रह्मांड और वंश के प्रतीक चित्रित करती हैं: बाँस, कछुआ, मछली, सूर्य-चंद्र। गैलरी में बिकने वाले कैनवास के विपरीत, कोहबर की दीवारें अनुष्ठान के बाद मिटा दी जाती हैं — हर विवाह एक क्षणिक प्रदर्शनी है।",
-    source: "UNESCO Intangible Heritage listing; Mithila Art Institute, Madhubani",
+    source: "GI Registry (Madhubani Paintings); Mithila Art Institute, Madhubani",
     featured: true,
   },
   {

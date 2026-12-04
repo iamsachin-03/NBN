@@ -1,40 +1,27 @@
-import { getCultureData } from "@/lib/services/content";
 import Link from "next/link";
-import { StaticSectionNotice } from "@/components/ContentFeedMeta";
-import { MadhubaniVisionHero } from "@/components/mithila/MadhubaniVisionHero";
-import { MithilaHeritageGrid } from "@/components/mithila/MithilaHeritageGrid";
-import { CultureSections } from "./CultureSections";
+import { getCultureData } from "@/lib/services/content";
+import { CultureAtlas } from "@/components/culture/CultureAtlas";
+import { CultureLiteratureSection } from "./CultureLiteratureSection";
 
 export const metadata = {
-  title: "Culture",
+  title: "Culture — Sanskriti Atlas of North Bihar",
+  description: "Mithila, Tirhut–Vajji, Bhojpur–Champaran, Kosi–Seemanchal and Anga: scroll stories, folk art, festivals, food and folk music of North Bihar.",
 };
 
+function monthInIndia(): number {
+  return Number(new Intl.DateTimeFormat("en-IN", { month: "numeric", timeZone: "Asia/Kolkata" }).format(new Date()));
+}
+
 export default async function CulturePage() {
-  const { pillars, facts, stories } = await getCultureData();
+  const { stories } = await getCultureData();
 
   return (
-    <div className="space-y-8">
-      <StaticSectionNotice section="culture" />
-      <Link
-        href="/museum"
-        className="madhubani-panel mithila-frame block p-4 transition hover:shadow-md"
-      >
-        <p className="text-[10px] font-bold uppercase tracking-wider text-mithila-earth dark:text-amber-200/90">
-          NBN Heritage
-        </p>
-        <p className="mt-1 font-display text-lg font-bold text-gray-900 dark:text-stone-100">
-          Digital Museum — tales, sculptures & travel trails
-        </p>
-        <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
-          Walk curated halls from Vidyapati to Madhubani kohbar walls and the Sitamarhi–Janakpur corridor.
-        </p>
-        <span className="mt-2 inline-block text-sm font-semibold text-brand">
-          Enter the museum →
-        </span>
+    <div className="space-y-14">
+      <CultureAtlas month={monthInIndia()} />
+      {stories.length > 0 && <CultureLiteratureSection stories={stories} />}
+      <Link href="/museum" className="madhubani-panel mithila-frame block p-4 font-semibold text-brand transition hover:shadow-md">
+        Digital Museum — Vidyapati, kohbar walls & the Sitamarhi–Janakpur trail →
       </Link>
-      <MadhubaniVisionHero />
-      <MithilaHeritageGrid />
-      <CultureSections pillars={pillars} facts={facts} stories={stories} />
     </div>
   );
 }

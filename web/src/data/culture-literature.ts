@@ -25,9 +25,9 @@ export const SEED_CULTURE_LITERATURE = [
     sourceName: "Geographical Indications Registry — Madhubani Paintings",
     sourceUrl: "https://ipindia.gov.in/GIR-public-view",
     sourceNote:
-      "GI registration and UNESCO intangible heritage listings are cited for craft status; village practice verified through published craft surveys.",
+      "GI registration is cited for craft status; village practice verified through published craft surveys.",
     sourceNoteHindi:
-      "जीआई पंजीकरण और UNESCO अमूर्त विरासत सूची शिल्प स्थिति के लिए; गाँव अभ्यास प्रकाशित शिल्प सर्वेक्षणों से।",
+      "शिल्प स्थिति के लिए जीआई पंजीकरण; गाँव अभ्यास प्रकाशित शिल्प सर्वेक्षणों से।",
     sort: 1,
   },
   {
