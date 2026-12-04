@@ -66,6 +66,15 @@ export const NORTH_BIHAR_KEYWORDS = [
   "बेगूसराय",
 ];
 
+const MIN_ALIAS_LENGTH = 5;
+
+/** Name, Hindi name, HQ town and longer aliases per North Bihar district — e.g. "बेतिया" → West Champaran. */
+const DISTRICT_NEEDLES: [string, string[]][] = NORTH_BIHAR_DISTRICTS.map((name) => {
+  const info = DISTRICT_INFO.find((d) => d.name === name);
+  const needles = [name, ...(info ? [info.nameHi, info.hq, ...info.aliases.filter((a) => a.length >= MIN_ALIAS_LENGTH)] : [])];
+  return [name, [...new Set(needles.map((n) => n.toLowerCase()))]];
+});
+
 export function scoreNorthBiharRelevance(text: string): {
   score: number;
   matches: string[];
@@ -73,10 +82,8 @@ export function scoreNorthBiharRelevance(text: string): {
   const lower = text.toLowerCase();
   const matches: string[] = [];
 
-  for (const d of NORTH_BIHAR_DISTRICTS) {
-    if (lower.includes(d.toLowerCase())) {
-      matches.push(d);
-    }
+  for (const [district, needles] of DISTRICT_NEEDLES) {
+    if (needles.some((n) => lower.includes(n))) matches.push(district);
   }
 
   for (const kw of NORTH_BIHAR_KEYWORDS) {
@@ -93,7 +100,7 @@ export function scoreNorthBiharRelevance(text: string): {
     (m) => !NORTH_BIHAR_DISTRICTS.includes(m as typeof NORTH_BIHAR_DISTRICTS[number])
   ).length;
   score += Math.min(0.35, keywordHits * 0.08);
-  if (lower.includes("bihar")) score += 0.1;
+  if (lower.includes("bihar") || lower.includes("बिहार")) score += 0.1;
 
   return { score: Math.min(1, score), matches: [...new Set(matches)] };
 }
