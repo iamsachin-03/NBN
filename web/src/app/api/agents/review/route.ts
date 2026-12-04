@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { hasCronSecret } from "@/lib/security/request";
 import { auth, isAdmin } from "@/auth";
 import { prisma, isDatabaseReady } from "@/lib/db/prisma";
 
@@ -6,8 +7,7 @@ function authorizeAgent(
   request: Request,
   role: string | undefined
 ): boolean {
-  const secret = process.env.AGENT_CRON_SECRET;
-  if (secret && request.headers.get("x-cron-secret") === secret) return true;
+  if (hasCronSecret(request)) return true;
   return isAdmin(role);
 }
 

@@ -380,7 +380,7 @@ export const enPages: PageContentTree = {
     verifyLink: "How we verify stories →",
     newsGroupTitle: "News sources",
     historyGroupTitle: "History & heritage sources",
-    empty: "No active sources registered yet. Run seed or add sources in Admin.",
+    empty: "Our source list is being updated — please check back shortly.",
     footerNote:
       "Inactive or removed sources are not shown. Last fetch time reflects our monitoring agents, not the source site's own update time.",
   },
