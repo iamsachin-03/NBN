@@ -36,7 +36,7 @@ const config: Config = {
         "mithila-border":
           "repeating-linear-gradient(90deg, #EA580C 0, #EA580C 14px, #F97316 14px, #F97316 28px, #F59E0B 28px, #F59E0B 42px, #15803D 42px, #15803D 56px, #1E3A5F 56px, #1E3A5F 70px)",
         "hero-mithila":
-          "linear-gradient(135deg, #1E3A5F 0%, #9A3412 32%, #EA580C 68%, #FBBF24 100%)",
+          "linear-gradient(135deg, rgb(var(--brand-deep-rgb)) 0%, rgb(var(--brand-dark-rgb)) 45%, rgb(var(--brand-rgb)) 100%)",
         "hero-dark":
           "linear-gradient(135deg, #1a1a2e 0%, #312E81 40%, #9A3412 100%)",
       },

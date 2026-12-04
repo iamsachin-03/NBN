@@ -47,7 +47,7 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggleTheme}
-      className="flex h-8 w-8 items-center justify-center rounded border border-mithila-gold/40 text-stone-600 transition hover:bg-stone-100 hover:text-stone-900 dark:border-stone-600 dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-stone-100"
+      className="header-control w-9 justify-center"
       aria-label={isDark ? t.theme.switchToLight : t.theme.switchToDark}
       title={isDark ? t.theme.light : t.theme.dark}
     >

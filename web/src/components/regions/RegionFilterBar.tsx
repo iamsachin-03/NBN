@@ -26,7 +26,7 @@ export function RegionFilterBar({ className = "" }: { className?: string }) {
   }
 
   return (
-    <div className={`flex flex-wrap items-center gap-2 ${className}`} role="group" aria-label={f.regions.nav}>
+    <div className={`grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center ${className}`} role="group" aria-label={f.regions.nav}>
       <select
         className="input-brand"
         value={division ?? ""}

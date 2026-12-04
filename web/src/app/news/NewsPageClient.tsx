@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { NewsCard } from "@/components/NewsCard";
 import { ContentFeedMeta } from "@/components/ContentFeedMeta";
 import { SponsoredAd } from "@/components/SidebarWidgets";
+import { EmptyState } from "@/components/EmptyState";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useExperience } from "@/contexts/ExperienceContext";
 import { RegionFilterBar } from "@/components/regions/RegionFilterBar";
@@ -22,7 +23,7 @@ export function NewsPageClient({
   lockedDistrict?: District;
   pageBanner?: string;
 }) {
-  const { t } = useLocale();
+  const { t, f } = useLocale();
   const { audience } = useExperience();
   const searchParams = useSearchParams();
   const district = lockedDistrict ?? searchParams.get("district");
@@ -121,9 +122,7 @@ export function NewsPageClient({
             </div>
           ))}
           {!loading && articles.length === 0 && (
-            <p className="py-8 text-center text-gray-500">
-              {t.common.noStoriesMatch}
-            </p>
+            <EmptyState icon="🔎" title={f.empty.noMatchTitle} body={f.empty.noMatchBody} />
           )}
         </div>
         <aside>

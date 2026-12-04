@@ -92,7 +92,7 @@ export default function ReviewQueuePage() {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2 rounded-xl border bg-stone-50 p-3 text-sm dark:border-stone-700 dark:bg-stone-800">
+      <div className="grid grid-cols-2 gap-2 rounded-xl border bg-stone-50 p-3 text-sm sm:flex sm:flex-wrap sm:items-center dark:border-stone-700 dark:bg-stone-800">
         <select className="input-brand" value={filters.division} onChange={(e) => setFilters({ ...filters, division: e.target.value, district: "" })}>
           <option value="">All divisions</option>
           {DIVISIONS.map((d) => (

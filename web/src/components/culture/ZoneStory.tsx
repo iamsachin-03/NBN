@@ -60,7 +60,7 @@ export function ZoneStory({ zone }: { zone: CultureZone }) {
         </div>
       </header>
 
-      <div className="culture-story-grid grid gap-8 lg:grid-cols-[200px_1fr]">
+      <div className="culture-story-grid grid grid-cols-1 gap-8 lg:grid-cols-[200px_1fr] [&>*]:min-w-0">
         <nav className="culture-chapter-rail hide-for-elder lg:sticky lg:top-24 lg:self-start" aria-label={pick(UI.chapters)}>
           <p className="text-xs font-bold uppercase tracking-wider text-stone-500">{pick(UI.chapters)}</p>
           <ol className="mt-2 flex gap-2 overflow-x-auto lg:flex-col lg:gap-0">
