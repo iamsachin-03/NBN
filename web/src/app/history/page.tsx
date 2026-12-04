@@ -1,25 +1,22 @@
-import { getHistoryData, getPublishedArticles } from "@/lib/services/content";
+import { getPublishedArticles } from "@/lib/services/content";
 import { mapArticleToNews } from "@/lib/mappers/article";
-import { HistoryPageClient } from "./HistoryPageClient";
+import { HistoryAtlas } from "@/components/history/HistoryAtlas";
+import { HistoryNews } from "./HistoryNews";
 
 export const metadata = {
-  title: "History",
+  title: "History — Itihas Atlas of North Bihar",
   description:
-    "North Bihar's rich past — Mithila kingdoms, colonial Tirhut, freedom movement, archaeology, and heritage stories.",
+    "Videha and Mithila, the Vajji republic at Vaishali, Mahavira and the Buddha, Ashoka's pillars, medieval Mithila, Champaran 1917, the 1934 earthquake, the Kosi and the freedom movement — with sources and district heritage sites.",
 };
 
 export default async function HistoryPage() {
-  const staticData = await getHistoryData();
-  const raw = await getPublishedArticles({ category: "History", limit: 30 });
+  const raw = await getPublishedArticles({ category: "History", limit: 12 });
   const liveArticles = raw.map((a) => mapArticleToNews(a));
 
   return (
-    <HistoryPageClient
-      pillars={staticData.pillars}
-      facts={staticData.facts}
-      stories={staticData.stories}
-      liveArticles={liveArticles}
-      prototype={staticData.prototype}
-    />
+    <div className="space-y-14">
+      <HistoryAtlas />
+      <HistoryNews articles={liveArticles} />
+    </div>
   );
 }

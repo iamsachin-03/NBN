@@ -122,7 +122,7 @@ export const DISTRICT_INFO: DistrictInfo[] = [
   { name: "West Champaran", nameHi: "पश्चिमी चंपारण", slug: "west-champaran", hq: "Bettiah", division: "tirhut", aliases: ["bettiah", "बेतिया", "valmiki nagar", "वाल्मीकि नगर", "bagaha", "pashchim champaran"], known: "Valmiki Tiger Reserve", knownHi: "वाल्मीकि टाइगर रिज़र्व" },
   { name: "Sitamarhi", nameHi: "सीतामढ़ी", slug: "sitamarhi", hq: "Sitamarhi", division: "tirhut", aliases: ["सीतामढ़ी", "punaura", "पुनौरा"], known: "Punaura Dham, birthplace of Sita", knownHi: "पुनौरा धाम, माँ सीता की जन्मभूमि" },
   { name: "Sheohar", nameHi: "शिवहर", slug: "sheohar", hq: "Sheohar", division: "tirhut", aliases: ["शिवहर"], known: "Bagmati floodplain", knownHi: "बागमती का मैदान" },
-  { name: "Vaishali", nameHi: "वैशाली", slug: "vaishali", hq: "Hajipur", division: "tirhut", aliases: ["hajipur", "हाजीपुर", "वैशाली", "lalganj", "mahua"], known: "World's first republic, banana", knownHi: "विश्व का पहला गणराज्य, केला" },
+  { name: "Vaishali", nameHi: "वैशाली", slug: "vaishali", hq: "Hajipur", division: "tirhut", aliases: ["hajipur", "हाजीपुर", "वैशाली", "lalganj", "mahua"], known: "Ancient Vajji republic, banana", knownHi: "प्राचीन वज्जि गणराज्य, केला" },
   // Saran
   { name: "Saran", nameHi: "सारण", slug: "saran", hq: "Chhapra", division: "saran", aliases: ["chhapra", "छपरा", "sonepur", "सोनपुर", "सारण"], known: "Sonepur cattle fair", knownHi: "सोनपुर मेला" },
   { name: "Siwan", nameHi: "सिवान", slug: "siwan", hq: "Siwan", division: "saran", aliases: ["सिवान", "zeradei", "जीरादेई"], known: "Dr Rajendra Prasad's Zeradei", knownHi: "डॉ. राजेंद्र प्रसाद का जीरादेई" },
