@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { useLocale } from "@/contexts/LocaleContext";
+import { TEST_ADMIN_EMAIL } from "@/lib/auth/test-account";
 
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const { t } = useLocale();
@@ -141,8 +142,8 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             </label>
           )}
           <label className="block text-sm">
-            <span className="font-medium text-gray-700">Email {mode === "login" && "or username"}</span>
-            <input required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={mode === "login" ? "you@example.com or test" : "you@example.com"} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm" />
+            <span className="font-medium text-gray-700">Email</span>
+            <input required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm" />
           </label>
           <label className="block text-sm">
             <span className="font-medium text-gray-700">Password</span>
@@ -157,7 +158,11 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           <button type="submit" disabled={loading} className="w-full rounded-lg bg-brand py-2.5 text-sm font-semibold text-white disabled:opacity-50">
             {mode === "login" ? "Sign in with email" : "Create account with email"}
           </button>
-          {mode === "login" && <p className="text-center text-xs text-gray-500">Local test admin: username <strong>test</strong> · password <strong>test</strong></p>}
+          {mode === "login" && process.env.NODE_ENV === "development" && (
+            <p className="text-center text-xs text-gray-500">
+              Development: <strong>{TEST_ADMIN_EMAIL}</strong> / <strong>test</strong> (seeded with SEED_TEST_ADMIN=true)
+            </p>
+          )}
         </form>
 
         <div className="my-6 flex items-center gap-3">
