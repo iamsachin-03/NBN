@@ -7,6 +7,7 @@ import type { District, MarketplaceListing } from "@/lib/types";
 import { StaticSectionNotice } from "@/components/ContentFeedMeta";
 import { DirectoryPostedAt } from "@/components/ContentTimestamp";
 import { SegmentBadge } from "@/components/SegmentBadge";
+import { EmptyState } from "@/components/EmptyState";
 import { useLocale } from "@/contexts/LocaleContext";
 
 type MarketFilter =
@@ -30,7 +31,7 @@ export function MarketplacePageClient({
 }: {
   initialListings: MarketplaceListing[];
 }) {
-  const { t } = useLocale();
+  const { t, f } = useLocale();
   const [listings, setListings] = useState(initialListings);
   useEffect(() => setListings(initialListings), [initialListings]);
   const [cat, setCat] = useState<MarketFilter>("all");
@@ -103,19 +104,19 @@ export function MarketplacePageClient({
       />
 
       <div className="flex flex-wrap gap-2">
-        {FILTERS.map((f) => (
+        {FILTERS.map((opt) => (
           <button
-            key={f.id}
+            key={opt.id}
             type="button"
-            onClick={() => setCat(f.id)}
+            onClick={() => setCat(opt.id)}
             className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition ${
-              cat === f.id
+              cat === opt.id
                 ? "bg-brand text-white"
-                : "border border-gray-300 text-gray-700 hover:bg-gray-50"
+                : "border border-stone-300 text-stone-700 hover:bg-stone-50 dark:border-stone-600 dark:text-stone-200 dark:hover:bg-stone-800"
             }`}
           >
-            <span aria-hidden>{f.emoji}</span>
-            {f.label}
+            <span aria-hidden>{opt.emoji}</span>
+            {opt.label}
           </button>
         ))}
       </div>
@@ -142,7 +143,7 @@ export function MarketplacePageClient({
       </div>
 
       {items.length === 0 && (
-        <p className="py-8 text-center text-gray-500">No listings found.</p>
+        <EmptyState icon="🛒" title={f.empty.noListingsTitle} body={f.empty.noListingsBody} />
       )}
 
       <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 p-6">
@@ -164,20 +165,20 @@ export function MarketplacePageClient({
           <div className="space-y-3">
             <h3 className="font-bold text-gray-900">New listing</h3>
             <input
-              className="w-full rounded border px-3 py-2 text-sm"
+              className="w-full input-brand"
               placeholder="Title"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
             />
             <div className="grid gap-3 sm:grid-cols-2">
               <input
-                className="rounded border px-3 py-2 text-sm"
+                className="input-brand"
                 placeholder="Price (e.g. ₹500)"
                 value={form.price}
                 onChange={(e) => setForm({ ...form, price: e.target.value })}
               />
               <select
-                className="rounded border px-3 py-2 text-sm"
+                className="input-brand"
                 value={form.district}
                 onChange={(e) =>
                   setForm({ ...form, district: e.target.value as District })
@@ -189,7 +190,7 @@ export function MarketplacePageClient({
               </select>
             </div>
             <input
-              className="w-full rounded border px-3 py-2 text-sm"
+              className="w-full input-brand"
               placeholder="Seller name (optional)"
               value={form.seller}
               onChange={(e) => setForm({ ...form, seller: e.target.value })}

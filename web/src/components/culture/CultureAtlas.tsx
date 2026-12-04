@@ -92,7 +92,7 @@ export function CultureAtlas({ month }: { month: number }) {
         </div>
       </Reveal>
 
-      <Reveal className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
+      <Reveal className="grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_1fr] [&>*]:min-w-0">
         <div>
           <h2 className="font-display text-2xl font-bold">{pick(UI.yearWheel)}</h2>
           <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">{pick(UI.yearNote)}</p>
@@ -200,7 +200,7 @@ export function CultureAtlas({ month }: { month: number }) {
         </div>
       </Reveal>
 
-      <Reveal className="grid items-start gap-6 lg:grid-cols-[1fr_1.1fr]">
+      <Reveal className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_1.1fr] [&>*]:min-w-0">
         <div>
           <h2 className="font-display text-2xl font-bold">{pick(UI.voices)}</h2>
           <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">{pick(UI.voicesIntro)}</p>

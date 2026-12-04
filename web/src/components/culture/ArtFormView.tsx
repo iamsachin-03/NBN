@@ -19,7 +19,7 @@ function MotifDecoder({ art, game }: { art: ArtForm; game: boolean }) {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_1fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.1fr)_1fr] [&>*]:min-w-0">
       <div className="relative">
         <AiImage image={art.image} sizes="(min-width: 1024px) 640px, 100vw" priority className="rounded-2xl" />
         {art.motifs.map((m, i) => (

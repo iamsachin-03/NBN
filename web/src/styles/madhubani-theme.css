@@ -531,3 +531,87 @@ html.dark .museum-hero-collage {
 .museum-trail-card {
   padding: 0;
 }
+
+/* ─── Header controls ─── */
+.header-control {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  border-radius: 0.375rem;
+  border: 2px solid #141414;
+  background: #fff;
+  color: #141414;
+  box-shadow: 2px 2px 0 #141414;
+  font-size: 0.875rem;
+  transition: background-color 120ms ease;
+}
+.header-control:hover {
+  background: rgb(var(--brand-rgb) / 0.08);
+}
+html.dark .header-control {
+  border-color: #a8a29e;
+  background: #292524;
+  color: #f5f5f4;
+  box-shadow: 2px 2px 0 #0c0a09;
+}
+.header-link {
+  white-space: nowrap;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #44403c;
+}
+.header-link:hover {
+  color: rgb(var(--brand-rgb));
+}
+html.dark .header-link {
+  color: #e7e5e4;
+}
+.header-popover {
+  position: absolute;
+  z-index: 60;
+  margin-top: 0.5rem;
+  border-radius: 0.5rem;
+  border: 2px solid #141414;
+  background: #fff;
+  color: #141414;
+  font-size: 0.875rem;
+  box-shadow: 4px 4px 0 #141414;
+}
+html.dark .header-popover {
+  border-color: #a8a29e;
+  background: #1c1917;
+  color: #f5f5f4;
+}
+.header-pill {
+  flex-shrink: 0;
+  white-space: nowrap;
+  border-radius: 9999px;
+  border: 2px solid #141414;
+  background: #fff;
+  padding: 0.125rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #141414;
+}
+.header-pill.is-active {
+  background: rgb(var(--brand-rgb));
+  color: #fff;
+}
+html.dark .header-pill:not(.is-active) {
+  border-color: #a8a29e;
+  background: #292524;
+  color: #f5f5f4;
+}
+.header-nav-scroll {
+  scrollbar-width: none;
+}
+.header-nav-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  select.input-brand {
+    width: 100%;
+    min-width: 0;
+  }
+}

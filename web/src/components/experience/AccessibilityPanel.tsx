@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useExperience } from "@/contexts/ExperienceContext";
 import { useLocale } from "@/contexts/LocaleContext";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { DistrictSelect } from "@/components/experience/DistrictSelect";
+import { PrototypeToggle } from "@/components/PrototypeToggle";
+import { useDismiss } from "@/components/header/useDismiss";
 import { AUDIENCES, REGION_THEMES, TEXT_SCALES, type Audience, type TextScale } from "@/lib/experience";
 import { divisionOfDistrict } from "@/lib/geo";
 
@@ -18,30 +20,19 @@ export function AccessibilityPanel() {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    const onClick = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("mousedown", onClick);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("mousedown", onClick);
-    };
-  }, [open]);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(ref, open, close);
 
   const suggested = exp.district ? divisionOfDistrict(exp.district)?.theme : undefined;
 
   return (
-    <div className="relative" ref={ref}>
+    <div className="sm:relative" ref={ref}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="dialog"
-        className="flex items-center gap-1 rounded border-2 border-stone-900 bg-white px-2 py-1 text-sm font-semibold text-stone-900 shadow-[2px_2px_0_#141414] dark:border-stone-300 dark:bg-stone-800 dark:text-stone-100"
+        className="header-control gap-1 px-2 font-semibold"
         title={f.a11y.open}
       >
         <span aria-hidden>{AUDIENCE_ICON[exp.audience]}</span>
@@ -53,7 +44,7 @@ export function AccessibilityPanel() {
         <div
           role="dialog"
           aria-label={f.a11y.title}
-          className="absolute right-0 z-[60] mt-2 w-[min(92vw,22rem)] space-y-4 rounded-lg border-2 border-stone-900 bg-white p-4 text-sm text-stone-900 shadow-[4px_4px_0_#141414] dark:border-stone-300 dark:bg-stone-900 dark:text-stone-100"
+          className="header-popover inset-x-3 top-full max-h-[calc(100dvh-6rem)] space-y-4 overflow-y-auto p-4 sm:inset-x-auto sm:right-0 sm:w-[22rem]"
         >
           <p className="font-bold">{f.a11y.title}</p>
 
@@ -155,6 +146,8 @@ export function AccessibilityPanel() {
               ))}
             </div>
           </div>
+
+          <PrototypeToggle />
         </div>
       )}
     </div>

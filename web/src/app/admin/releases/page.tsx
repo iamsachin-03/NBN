@@ -60,7 +60,7 @@ export default function ReleasesPage() {
           <input
             value={label}
             onChange={(e) => setLabel(e.target.value)}
-            className="w-full rounded border px-3 py-2 text-sm"
+            className="w-full input-brand"
             placeholder="Label"
           />
           <button
@@ -76,7 +76,7 @@ export default function ReleasesPage() {
           <input
             value={version}
             onChange={(e) => setVersion(e.target.value)}
-            className="w-full rounded border px-3 py-2 text-sm"
+            className="w-full input-brand"
             placeholder="e.g. 0.3.0"
           />
           <button

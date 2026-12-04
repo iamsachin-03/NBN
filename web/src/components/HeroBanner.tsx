@@ -45,7 +45,7 @@ export function HeroBanner({ article }: { article: NewsArticle }) {
         <h1 className="mt-3 font-display text-xl font-bold leading-snug md:text-2xl lg:text-3xl">
           {title}
         </h1>
-        <p className="mt-3 text-sm leading-relaxed text-orange-50/90 md:text-base">
+        <p className="mt-3 text-sm leading-relaxed text-white/90 md:text-base">
           {excerpt}
         </p>
         <div className="mt-4 space-y-1">
@@ -54,7 +54,7 @@ export function HeroBanner({ article }: { article: NewsArticle }) {
             updatedAt={article.updatedAt}
             light
           />
-          <p className="text-xs text-orange-100/80">
+          <p className="text-xs text-white/80">
             {article.correspondent}, {article.district}
           </p>
         </div>

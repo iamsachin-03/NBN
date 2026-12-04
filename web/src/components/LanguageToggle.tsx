@@ -18,7 +18,7 @@ export function LanguageToggle({ full = false }: { full?: boolean }) {
 
   return (
     <div
-      className="flex flex-wrap items-center rounded border border-mithila-gold/40 text-xs dark:border-stone-600"
+      className="flex flex-wrap items-stretch overflow-hidden rounded border-2 border-stone-900 bg-white text-xs dark:border-stone-400 dark:bg-stone-800"
       role="group"
       aria-label={f.a11y.language}
     >
@@ -28,10 +28,10 @@ export function LanguageToggle({ full = false }: { full?: boolean }) {
           type="button"
           lang={l.id}
           onClick={() => setLanguage(l.id)}
-          className={`px-2.5 py-1 font-medium transition ${
+          className={`min-h-8 px-2.5 py-1 font-semibold transition ${
             language === l.id
               ? "bg-brand text-white"
-              : "text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200"
+              : "text-stone-700 hover:bg-brand/10 dark:text-stone-200"
           }`}
           aria-pressed={language === l.id}
         >
