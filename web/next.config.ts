@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import path from "path";
+import { HERITAGE_REDIRECTS } from "./src/lib/heritage-routes";
 
 const SECURITY_HEADERS = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -16,6 +17,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
+  },
+  async redirects() {
+    return HERITAGE_REDIRECTS;
   },
   reactStrictMode: true,
   allowedDevOrigins: process.env.ALLOWED_DEV_ORIGINS?.split(",").filter(Boolean),

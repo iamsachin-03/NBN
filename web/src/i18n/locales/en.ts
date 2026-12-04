@@ -89,9 +89,9 @@ export const en: TranslationTree = {
       title: "Stories, poems & folktales",
       desc:
         "Maithili verse, Madhubani craft, Chhath songs, and Kosi plain tales — curated with sources from North Bihar.",
-      tags: ["Poems", "Folktales", "Madhubani", "Digital Museum"],
+      tags: ["Poems", "Folktales", "Madhubani", "Museum"],
       cta: "Explore NBN Heritage →",
-      museumCta: "Digital Museum & travel trails →",
+      museumCta: "Heritage hub: Culture · History · Museum →",
     },
     segments: {
       news: {
@@ -148,7 +148,8 @@ export const en: TranslationTree = {
     marketplace: "Marketplace",
     culture: "Culture",
     history: "History",
-    museum: "Digital Museum",
+    museum: "Museum",
+    heritage: "Heritage",
     videos: "Videos",
     advertise: "Advertise",
   },
@@ -225,68 +226,6 @@ export const en: TranslationTree = {
     minRead: "min read",
     expandStory: "Read full story →",
     collapseStory: "Collapse story",
-  },
-  museumPage: {
-    ribbon: "NBN Heritage · Digital Museum & Travel",
-    title: "Digital Museum of North Bihar",
-    titleHindi: "उत्तर बिहार का डिजिटल संग्रहालय",
-    subtitle:
-      "Walk through halls of sculpture and story — Mithila kings, Madhubani walls, Kosi boat songs, and heritage trails you can travel tomorrow. No ticket required; every exhibit cites a real source.",
-    heroTags: [
-      "Sculptures & mounds",
-      "Tales & folktales",
-      "History & archives",
-      "Heritage travel",
-      "Folk art",
-    ],
-    featuredHall: "Featured exhibits",
-    featuredHallDesc:
-      "Start here — poet-kings, wedding murals, and palace archives that define Tirhut and Mithila.",
-    exploreGalleries: "Explore the galleries",
-    exploreGalleriesDesc:
-      "Filter by hall — sculptures, oral tales, documented history, travel sites, and living folk art.",
-    travelTrails: "Digital travel trails",
-    travelTrailsDesc:
-      "Curated day and multi-day routes — Sitamarhi to Janakpur, Madhubani art villages, Darbhanga Raj.",
-    filterAll: "All halls",
-    featured: "Featured",
-    medium: "Medium / form",
-    source: "Source",
-    readFull: "Enter the gallery →",
-    collapse: "Leave gallery",
-    duration: "Suggested duration",
-    tip: "Travel tip",
-    emptyGallery: "No exhibits in this hall yet.",
-    linkCulture: "Culture & literature",
-    linkHistory: "History desk",
-    linkVideos: "Heritage videos",
-    ctaTitle: "Continue your journey",
-    ctaBody:
-      "The museum is curated — live news and agent-pulled history appear on our History page; poems and folktales on Culture.",
-    sampleNote:
-      "Every photo and clip is topic-matched to its exhibit — sourced from Wikimedia Commons and verified YouTube heritage uploads (no placeholders).",
-    journeyTitle: "Watch & walk — digital journey",
-    journeyDesc:
-      "Heritage films matched to North Bihar — Madhubani art, Janaki Mandir, Chhath ghats. Only clips we verified play here.",
-    inclusiveNote:
-      "Each exhibit has a verified photo with alt text. Video buttons appear only where a matching heritage clip exists; use CC on the player when available.",
-    captionsHint: "Tip: tap CC on the player for subtitles when available.",
-    skipToMedia: "Skip to videos & photos",
-    startJourney: "Start visual journey",
-    watchClip: "Watch clip",
-    showImage: "Show photo",
-    photoCredit: "Photo",
-    hasVideo: "Video",
-    previewTrail: "Preview trail video →",
-    shortBadge: "Short",
-    fullBadge: "Film",
-    galleries: {
-      sculptures: "Sculptures & archaeology",
-      tales: "Tales & oral tradition",
-      history: "History & archives",
-      travel: "Sites & travel",
-      "folk-art": "Folk art & festivals",
-    },
   },
   culturePage: {
     literatureIntro:

@@ -89,9 +89,9 @@ export const hi: TranslationTree = {
       title: "कहानियाँ, कविता और लोककथा",
       desc:
         "मैथिली छंद, मधुबनी शिल्प, छठ गीत और कोसी मैदान की कथाएँ — स्रोत के साथ।",
-      tags: ["कविता", "लोककथा", "मधुबनी", "डिजिटल संग्रहालय"],
+      tags: ["कविता", "लोककथा", "मधुबनी", "संग्रहालय"],
       cta: "NBN Heritage देखें →",
-      museumCta: "डिजिटल संग्रहालय और यात्रा मार्ग →",
+      museumCta: "धरोहर केंद्र: संस्कृति · इतिहास · संग्रहालय →",
     },
     segments: {
       news: {
@@ -148,7 +148,8 @@ export const hi: TranslationTree = {
     marketplace: "बाज़ार",
     culture: "संस्कृति",
     history: "इतिहास",
-    museum: "डिजिटल संग्रहालय",
+    museum: "संग्रहालय",
+    heritage: "धरोहर",
     videos: "वीडियो",
     advertise: "विज्ञापन",
   },
@@ -224,68 +225,6 @@ export const hi: TranslationTree = {
     minRead: "मिनट पढ़ें",
     expandStory: "पूरी कहानी पढ़ें →",
     collapseStory: "कहानी संक्षिप्त करें",
-  },
-  museumPage: {
-    ribbon: "NBN विरासत · डिजिटल संग्रहालय और यात्रा",
-    title: "उत्तर बिहार का डिजिटल संग्रहालय",
-    titleHindi: "Digital Museum of North Bihar",
-    subtitle:
-      "मूर्ति और कथा के कक्षों में चलें — मिथिला राज, मधुबनी दीवारें, कोसी नौका गीत, और कल यात्रा कर सकने वाले विरासत मार्ग। कोई टिकट नहीं; हर प्रदर्शनी में वास्तविक स्रोत।",
-    heroTags: [
-      "मूर्ति और टीले",
-      "कथाएँ और लोककथा",
-      "इतिहास और अभिलेख",
-      "विरासत यात्रा",
-      "लोक कला",
-    ],
-    featuredHall: "विशेष प्रदर्शनी",
-    featuredHallDesc:
-      "यहाँ से शुरू करें — कवि-राज, विवाह भित्ति चित्र, और दरभंगा राज के अभिलेख।",
-    exploreGalleries: "गैलरी देखें",
-    exploreGalleriesDesc:
-      "कक्ष चुनें — मूर्ति, मौखिक कथा, दस्तावेज़ी इतिहास, यात्रा स्थल, जीवित लोक कला।",
-    travelTrails: "डिजिटल यात्रा मार्ग",
-    travelTrailsDesc:
-      "एक और कई दिन के मार्ग — सीतामढ़ी से जनकपुर, मधुबनी कला गाँव, दरभंगा राज।",
-    filterAll: "सभी कक्ष",
-    featured: "विशेष",
-    medium: "माध्यम / रूप",
-    source: "स्रोत",
-    readFull: "गैलरी में प्रवेश →",
-    collapse: "बाहर निकलें",
-    duration: "अनुशंसित अवधि",
-    tip: "यात्रा सुझाव",
-    emptyGallery: "इस कक्ष में अभी कोई प्रदर्शनी नहीं।",
-    linkCulture: "संस्कृति और साहित्य",
-    linkHistory: "इतिहास डेस्क",
-    linkVideos: "विरासत वीडियो",
-    ctaTitle: "अपनी यात्रा जारी रखें",
-    ctaBody:
-      "संग्रहालय curate है — live इतिहास History पृष्ठ पर; कविता और लोककथा Culture पर।",
-    sampleNote:
-      "हर फोटो और क्लip अपनी प्रदर्शनी से जुड़ा है — Wikimedia Commons और verified YouTube विरासत अपलोड (कोई placeholder नहीं)।",
-    journeyTitle: "देखें और चलें — डिजिटल यात्रा",
-    journeyDesc:
-      "उत्तर बिहार से जुड़ी विरासत फिल्में — मधुबनी कला, जानकी मंदिर, छठ घाट। केवल verified क्लip यहाँ चलते हैं।",
-    inclusiveNote:
-      "हर प्रदर्शनी में verified फोटो और alt text। वीडियो बटन केवल जहाँ matching विरासत क्लip है; CC उपलब्ध हो तो player पर चालू करें।",
-    captionsHint: "सुझाव: player पर CC से subtitle चालू करें।",
-    skipToMedia: "वीडियो और फोटो पर जाएँ",
-    startJourney: "दृश्य yatra शुरू करें",
-    watchClip: "क्लip देखें",
-    showImage: "फोटो दिखाएँ",
-    photoCredit: "फोटो",
-    hasVideo: "वीडियो",
-    previewTrail: "मार्ग वीडियो →",
-    shortBadge: "शॉर्ट",
-    fullBadge: "फिल्म",
-    galleries: {
-      sculptures: "मूर्ति और पुरातत्व",
-      tales: "कथाएँ और मौखिक परंपरा",
-      history: "इतिहास और अभिलेख",
-      travel: "स्थल और यात्रा",
-      "folk-art": "लोक कला और त्योहार",
-    },
   },
   culturePage: {
     literatureIntro:

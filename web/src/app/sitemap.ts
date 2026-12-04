@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { ART_FORMS, CULTURE_ZONES } from "@/data/culture-atlas";
 import { HISTORY_ERAS } from "@/data/history-atlas";
+import { MUSEUM_GALLERIES } from "@/data/museum-collection";
 import { isDatabaseReady, prisma } from "@/lib/db/prisma";
 import { DISTRICT_INFO, DIVISIONS, districtHref, divisionHref } from "@/lib/geo";
 import { absoluteUrl } from "@/lib/seo";
@@ -17,6 +18,7 @@ const STATIC_PAGES: [string, Entry["changeFrequency"], number][] = [
   ["/jobs", "daily", 0.8],
   ["/services", "weekly", 0.8],
   ["/regions", "daily", 0.7],
+  ["/heritage", "weekly", 0.7],
   ["/culture", "weekly", 0.7],
   ["/history", "weekly", 0.6],
   ["/videos", "daily", 0.6],
@@ -24,7 +26,7 @@ const STATIC_PAGES: [string, Entry["changeFrequency"], number][] = [
   ["/business", "weekly", 0.5],
   ["/patna", "daily", 0.5],
   ["/kids", "monthly", 0.4],
-  ["/museum", "monthly", 0.4],
+  ["/museum", "monthly", 0.6],
   ["/correspondents", "weekly", 0.4],
   ["/advertise", "monthly", 0.3],
   ["/about", "monthly", 0.3],
@@ -67,6 +69,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...CULTURE_ZONES.map((z) => ({ url: absoluteUrl(`/culture/${z.id}`), changeFrequency: "monthly" as const, priority: 0.5 })),
     ...ART_FORMS.map((a) => ({ url: absoluteUrl(`/culture/art/${a.id}`), changeFrequency: "monthly" as const, priority: 0.5 })),
     ...HISTORY_ERAS.map((e) => ({ url: absoluteUrl(`/history/${e.id}`), changeFrequency: "monthly" as const, priority: 0.5 })),
+    ...MUSEUM_GALLERIES.map((g) => ({ url: absoluteUrl(`/museum/${g.id}`), changeFrequency: "monthly" as const, priority: 0.5 })),
   ];
   return [...pages, ...regions, ...culture, ...(await databaseEntries())];
 }

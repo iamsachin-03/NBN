@@ -739,7 +739,7 @@ export const CULTURE_UI = {
   learnMore: { en: "Learn from & buy from artisans", hi: "कलाकारों से सीखें और ख़रीदें" },
   origin: { en: "Where", hi: "कहाँ" },
   stories: { en: "Stories, poems & folktales", hi: "कहानियाँ, कविताएँ और लोककथाएँ" },
-  museum: { en: "Walk the Digital Museum →", hi: "डिजिटल संग्रहालय देखें →" },
+  museum: { en: "Walk the Museum →", hi: "संग्रहालय देखें →" },
 };
 
 export function zoneOfDistrict(district: string | null): CultureZone | null {

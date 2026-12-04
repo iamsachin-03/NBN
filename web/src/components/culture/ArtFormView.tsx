@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { useExperience } from "@/contexts/ExperienceContext";
 import { CULTURE_UI as UI, getZone, type ArtForm, type Motif } from "@/data/culture-atlas";
+import { exhibitsForArtForm } from "@/data/museum-collection";
+import { MuseumStrip } from "@/components/museum/ExhibitTile";
 import { AiImage, ReadAloud, SourceChip, usePick } from "./shared";
 
 function MotifDecoder({ art, game }: { art: ArtForm; game: boolean }) {
@@ -159,6 +161,7 @@ export function ArtFormView({ art }: { art: ArtForm }) {
           )}
         </section>
       </div>
+      <MuseumStrip exhibits={exhibitsForArtForm(art.id)} />
       <p className="text-xs text-stone-500">✦ {pick(UI.aiNote)}</p>
     </article>
   );

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useLocale } from "@/contexts/LocaleContext";
+import { HERITAGE_HUB_PATH, isHeritagePath } from "@/lib/heritage-routes";
 import { NAV_GROUPS } from "@/lib/platform-segments";
 
 export function useNavGroups() {
@@ -11,7 +12,11 @@ export function useNavGroups() {
   const { data: session } = useSession();
   const { t, f } = useLocale();
   const isStaff = session?.user?.role === "ADMIN" || session?.user?.role === "EDITOR";
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const isActive = (href: string) => {
+    if (href === "/") return pathname === "/";
+    if (href === HERITAGE_HUB_PATH) return isHeritagePath(pathname);
+    return pathname.startsWith(href);
+  };
 
   const explore = {
     key: "explore",
