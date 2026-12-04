@@ -3,8 +3,16 @@ import { runFullPipeline, runHistoryPipeline } from "@/lib/agents/pipeline";
 import { scrapeAllActiveSources } from "@/lib/agents/scraper-agent";
 import { runCorrespondentAgent } from "@/lib/agents/correspondent-agent";
 import { processReviewQueue, publishApprovedIngests } from "@/lib/agents/publish-agent";
+import { sendDueDigests } from "@/lib/alerts/digest";
 
-export type PipelineId = "full_pipeline" | "fetch_agent" | "correspondent_agent" | "review_agent" | "publish_agent" | "history_pipeline";
+export type PipelineId =
+  | "full_pipeline"
+  | "fetch_agent"
+  | "correspondent_agent"
+  | "review_agent"
+  | "publish_agent"
+  | "history_pipeline"
+  | "alerts_digest";
 
 export const PIPELINES: Record<PipelineId, { label: string; defaultInterval: number; run: () => Promise<unknown> }> = {
   full_pipeline: { label: "Full pipeline (fetch → correspondent → review → publish)", defaultInterval: 180, run: runFullPipeline },
@@ -13,6 +21,7 @@ export const PIPELINES: Record<PipelineId, { label: string; defaultInterval: num
   review_agent: { label: "Review agent", defaultInterval: 15, run: processReviewQueue },
   publish_agent: { label: "Publish agent", defaultInterval: 15, run: async () => ({ published: await publishApprovedIngests() }) },
   history_pipeline: { label: "History & heritage pipeline", defaultInterval: 1440, run: runHistoryPipeline },
+  alerts_digest: { label: "District alert digests (sends 7–11 AM IST)", defaultInterval: 60, run: () => sendDueDigests() },
 };
 
 export const PIPELINE_IDS = Object.keys(PIPELINES) as PipelineId[];
@@ -45,7 +54,7 @@ export async function runLogged(id: PipelineId, trigger: "manual" | "cron" | "sc
  * On by default: the full pipeline (fetch → publish every 3 h), history, and a standalone publish
  * step every 15 min so approvals go live without waiting for — or depending on — a slow fetch.
  */
-const DEFAULT_ENABLED = new Set<PipelineId>(["full_pipeline", "history_pipeline", "publish_agent"]);
+const DEFAULT_ENABLED = new Set<PipelineId>(["full_pipeline", "history_pipeline", "publish_agent", "alerts_digest"]);
 
 export async function ensureSchedules() {
   const rows = await prisma.agentSchedule.findMany({ select: { id: true, enabled: true, lastRunAt: true } });
