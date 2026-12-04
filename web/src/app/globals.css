@@ -6,6 +6,7 @@
 @import "../styles/experience.css";
 @import "../styles/culture.css";
 @import "../styles/history.css";
+@import "../styles/heritage.css";
 
 :root {
   --color-brand: #ea580c;

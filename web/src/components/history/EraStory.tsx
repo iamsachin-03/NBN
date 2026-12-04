@@ -7,6 +7,8 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { HERITAGE_SITES, HISTORY_ERAS, HISTORY_UI as UI, TIMELINE, type HistoryEra } from "@/data/history-atlas";
 import { districtHref, districtLabel, getDistrictByName } from "@/lib/geo";
 import { AiImage, ReadAloud, Reveal, SourceChip, usePick } from "@/components/culture/shared";
+import { exhibitsForEra } from "@/data/museum-collection";
+import { MuseumStrip } from "@/components/museum/ExhibitTile";
 import { HeritageCard } from "./HeritageCard";
 import { HistoryTimeline } from "./HistoryTimeline";
 
@@ -160,6 +162,8 @@ export function EraStory({ era }: { era: HistoryEra }) {
               ))}
             </ul>
           </section>
+
+          <MuseumStrip exhibits={exhibitsForEra(era.id)} />
 
           <div className="flex flex-wrap justify-between gap-3 border-t pt-6 dark:border-stone-700">
             {prev ? (

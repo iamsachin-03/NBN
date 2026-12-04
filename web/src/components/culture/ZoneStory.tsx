@@ -7,6 +7,9 @@ import { useExperience } from "@/contexts/ExperienceContext";
 import { CULTURE_UI as UI, CULTURE_ZONES, getArtForm, type CultureZone } from "@/data/culture-atlas";
 import { districtHref, districtLabel, getDistrictByName } from "@/lib/geo";
 import { useLocale } from "@/contexts/LocaleContext";
+import { HERITAGE_UI, erasForZone } from "@/data/heritage-hub";
+import { exhibitsForZone } from "@/data/museum-collection";
+import { MuseumStrip } from "@/components/museum/ExhibitTile";
 import { AiImage, ReadAloud, Reveal, SourceChip, usePick } from "./shared";
 
 export function ZoneStory({ zone }: { zone: CultureZone }) {
@@ -134,6 +137,23 @@ export function ZoneStory({ zone }: { zone: CultureZone }) {
               </div>
             </Reveal>
           )}
+
+          {erasForZone(zone).length > 0 && (
+            <section>
+              <h2 className="font-display text-xl font-bold">📜 {pick(HERITAGE_UI.inHistory)}</h2>
+              <ul className="mt-3 flex flex-wrap gap-2 text-sm">
+                {erasForZone(zone).map((e) => (
+                  <li key={e.id}>
+                    <Link href={`/history/${e.id}`} className="museum-related museum-related--history">
+                      {e.emoji} {pick(e.name)} · {pick(e.years)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <MuseumStrip exhibits={exhibitsForZone(zone.id)} />
 
           <div className="flex flex-wrap justify-between gap-3 border-t pt-6 dark:border-stone-700">
             <Link href="/culture" className="font-semibold text-brand">← {pick(UI.allZones)}</Link>

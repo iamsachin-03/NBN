@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { getCultureData } from "@/lib/services/content";
 import { CultureAtlas } from "@/components/culture/CultureAtlas";
 import { CultureLiteratureSection } from "./CultureLiteratureSection";
@@ -19,9 +18,6 @@ export default async function CulturePage() {
     <div className="space-y-14">
       <CultureAtlas month={monthInIndia()} />
       {stories.length > 0 && <CultureLiteratureSection stories={stories} />}
-      <Link href="/museum" className="madhubani-panel mithila-frame block p-4 font-semibold text-brand transition hover:shadow-md">
-        Digital Museum — Vidyapati, kohbar walls & the Sitamarhi–Janakpur trail →
-      </Link>
     </div>
   );
 }

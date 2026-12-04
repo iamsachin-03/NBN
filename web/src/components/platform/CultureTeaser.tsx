@@ -37,7 +37,7 @@ export function CultureTeaser() {
           {teaser.cta}
         </Link>
         <Link
-          href="/museum"
+          href="/heritage"
           className="text-sm font-semibold text-mithila-earth hover:underline dark:text-amber-200"
         >
           {teaser.museumCta}

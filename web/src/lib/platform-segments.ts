@@ -63,7 +63,6 @@ export const NAV_GROUPS = [
       { href: "/business", key: "business" as const },
       { href: "/patna", key: "patna" as const },
       { href: "/videos", key: "videos" as const },
-      { href: "/history", key: "history" as const },
     ],
   },
   {
@@ -76,8 +75,7 @@ export const NAV_GROUPS = [
   {
     labelKey: "identity" as const,
     items: [
-      { href: "/culture", key: "culture" as const },
-      { href: "/museum", key: "museum" as const },
+      { href: "/heritage", key: "heritage" as const },
     ],
   },
   {
