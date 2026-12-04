@@ -1,7 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import { seedAdTiers } from "./seed-data";
 import { SEED_CULTURE_LITERATURE } from "../src/data/culture-literature";
-import { SEED_HISTORY_FACTS, SEED_HISTORY_STORIES } from "./seed-history-data";
 import { SEED_VIDEOS } from "./seed-videos-data";
 import { parseVideoUrl } from "../src/lib/video-url";
 import { SITE_NAME } from "../src/lib/brand";
@@ -151,44 +150,6 @@ async function main() {
       update: item,
       create: item,
     });
-  }
-
-  const historyPillarCount = await prisma.historyPillar.count();
-  if (historyPillarCount === 0) {
-    await prisma.historyPillar.createMany({
-      data: [
-        { id: "hp1", title: "Mithila Kingdom", emoji: "👑", color: "bg-amber-50 border-amber-200", excerpt: "Janakpur to Simraon — legends, courts, and Maithili statecraft.", sort: 1 },
-        { id: "hp2", title: "Colonial Tirhut", emoji: "📜", color: "bg-stone-100 border-stone-200", excerpt: "Zamindari estates, indigo unrest, and modern districts.", sort: 2 },
-        { id: "hp3", title: "Freedom Movement", emoji: "✊", color: "bg-emerald-50 border-emerald-200", excerpt: "Champaran echoes and Tirhut Congress networks.", sort: 3 },
-        { id: "hp4", title: "Monuments & ASI", emoji: "🏛️", color: "bg-sky-50 border-sky-200", excerpt: "Forts, mounds, and living temples across North Bihar.", sort: 4 },
-      ],
-    });
-  }
-
-  const historyFactCount = await prisma.historyFact.count();
-  if (historyFactCount === 0) {
-    await prisma.historyFact.createMany({ data: SEED_HISTORY_FACTS });
-  } else {
-    for (const f of SEED_HISTORY_FACTS) {
-      await prisma.historyFact.upsert({
-        where: { id: f.id },
-        update: f,
-        create: f,
-      });
-    }
-  }
-
-  const historyStoryCount = await prisma.historyStory.count();
-  if (historyStoryCount === 0) {
-    await prisma.historyStory.createMany({ data: SEED_HISTORY_STORIES });
-  } else {
-    for (const s of SEED_HISTORY_STORIES) {
-      await prisma.historyStory.upsert({
-        where: { id: s.id },
-        update: s,
-        create: s,
-      });
-    }
   }
 
   for (const v of SEED_VIDEOS) {

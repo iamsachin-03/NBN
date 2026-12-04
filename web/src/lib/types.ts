@@ -183,39 +183,6 @@ export interface CulturePillar {
   excerpt: string;
 }
 
-export interface HistoryStory {
-  id: string;
-  title: string;
-  era:
-    | "mithila-kingdom"
-    | "colonial"
-    | "freedom"
-    | "archaeology"
-    | "trade"
-    | "folklore";
-  excerpt: string;
-  detail?: string;
-  readMinutes?: number;
-  featured?: boolean;
-}
-
-export interface HistoryPillar {
-  id: string;
-  title: string;
-  emoji: string;
-  color: string;
-  excerpt: string;
-}
-
-export interface HistoryFact {
-  id: string;
-  title: string;
-  emoji: string;
-  fact: string;
-  detail?: string;
-  undisclosed?: boolean;
-}
-
 export interface UniquenessFact {
   id: string;
   title: string;
