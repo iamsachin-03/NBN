@@ -179,6 +179,12 @@ export function AreaView({
             <>
               <b>{f.regions.hq}:</b> {district.hq} · <b>{f.regions.knownFor}:</b> {hindi ? district.knownHi : district.known}
               {district.partial && <span className="block text-xs text-amber-700">{f.regions.partial}</span>}
+              <Link
+                href={`/alerts?district=${encodeURIComponent(district.name)}`}
+                className="mt-2 flex w-fit items-center gap-1 text-sm font-semibold text-brand hover:underline"
+              >
+                🔔 {f.alerts.cta}
+              </Link>
             </>
           ) : (
             hindi ? division.blurbHi : division.blurb

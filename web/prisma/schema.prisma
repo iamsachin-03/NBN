@@ -658,3 +658,61 @@ model AgentSchedule {
   lastDurationMs  Int?
   updatedAt       DateTime  @updatedAt
 }
+
+enum AlertChannel {
+  EMAIL
+  WHATSAPP
+}
+
+enum AlertFrequency {
+  DAILY
+  WEEKLY
+}
+
+enum AlertStatus {
+  PENDING
+  ACTIVE
+  UNSUBSCRIBED
+}
+
+/// District news digest subscription. Double opt-in: nothing is sent until the address owner confirms.
+model AlertSubscription {
+  id             String         @id @default(cuid())
+  channel        AlertChannel
+  /// Lower-cased email, or +91XXXXXXXXXX for WhatsApp.
+  address        String
+  /// Empty means every North Bihar district.
+  districts      String[]
+  language       String         @default("hi")
+  frequency      AlertFrequency @default(DAILY)
+  status         AlertStatus    @default(PENDING)
+  /// Secret for confirm and unsubscribe links; rotated on every new signup request.
+  token          String         @unique
+  consentText    String
+  consentAt      DateTime
+  confirmedAt    DateTime?
+  unsubscribedAt DateTime?
+  lastSentAt     DateTime?
+  userId         String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  deliveries AlertDelivery[]
+
+  @@unique([channel, address])
+  @@index([status, frequency, lastSentAt])
+}
+
+model AlertDelivery {
+  id             String            @id @default(cuid())
+  subscriptionId String
+  subscription   AlertSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  kind           String
+  articleCount   Int               @default(0)
+  ok             Boolean
+  provider       String
+  error          String?
+  sentAt         DateTime          @default(now())
+
+  @@index([sentAt])
+}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth, isStrictAdmin } from "@/auth";
 import { getAutomationDashboard } from "@/lib/automation/dashboard";
+import { getAlertStats } from "@/lib/alerts/stats";
 import { DIVISIONS, districtsOfDivision } from "@/lib/geo";
 import { AutomationControls } from "./AutomationControls";
 
@@ -28,7 +29,7 @@ function heat(n: number): string {
 export default async function AutomationPage() {
   const session = await auth();
   if (!isStrictAdmin(session?.user?.role)) redirect("/admin");
-  const d = await getAutomationDashboard();
+  const [d, alerts] = await Promise.all([getAutomationDashboard(), getAlertStats()]);
 
   const unclassified = d.ingestCoverage["North Bihar"] ?? 0;
 
@@ -120,6 +121,33 @@ export default async function AutomationPage() {
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section className="space-y-3">
+        <div>
+          <h2 className="font-bold">District alerts</h2>
+          <p className="text-sm text-stone-600">
+            Double opt-in digests, sent by the <code className="rounded bg-stone-100 px-1 dark:bg-stone-800">alerts_digest</code> schedule between 7 and 11 AM IST.
+            Channels live: {alerts.channels.length ? alerts.channels.join(", ") : "none — set RESEND_API_KEY or the WhatsApp templates"}.
+          </p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <Kpi label="Active subscribers" value={String(alerts.status.ACTIVE ?? 0)} tone="brand" hint={`${alerts.activeByChannel.WHATSAPP ?? 0} WhatsApp · ${alerts.activeByChannel.EMAIL ?? 0} email`} />
+          <Kpi label="Awaiting confirmation" value={String(alerts.status.PENDING ?? 0)} />
+          <Kpi label="Unsubscribed" value={String(alerts.status.UNSUBSCRIBED ?? 0)} />
+          <Kpi label="Digests sent (7d)" value={String(alerts.digestsSent7d)} />
+          <Kpi label="Digest failures (7d)" value={String(alerts.digestsFailed7d)} tone={alerts.digestsFailed7d ? "warn" : undefined} />
+          <Kpi label="Confirmations sent (7d)" value={String(alerts.confirmsSent7d)} />
+        </div>
+        {alerts.recentFailures.length > 0 && (
+          <ul className="space-y-1 text-xs text-red-800">
+            {alerts.recentFailures.map((f) => (
+              <li key={f.id} className="font-mono">
+                {f.sentAt.toISOString().slice(0, 16).replace("T", " ")} · {f.kind} · {f.provider} · {f.error}
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </div>
   );

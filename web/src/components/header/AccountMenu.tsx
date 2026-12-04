@@ -41,7 +41,7 @@ export function AccountMenu() {
         <Link href="/login" className="header-link">
           {t.header.login}
         </Link>
-        <Link href="/signup" className="btn-brand whitespace-nowrap px-4 py-1.5">
+        <Link href="/alerts" className="btn-brand whitespace-nowrap px-4 py-1.5">
           {t.header.subscribe}
         </Link>
       </>
