@@ -2,7 +2,7 @@
 const VERSION = "nbn-v1";
 const PAGES = `${VERSION}-pages`;
 const ASSETS = `${VERSION}-assets`;
-const OFFLINE_URL = "/offline";
+const OFFLINE_URL = "/offline.html";
 const MAX_PAGES = 40;
 const NEVER_CACHE = [/^\/api\//, /^\/admin/, /^\/correspondent/, /^\/login/, /^\/signup/];
 
