@@ -1,13 +1,15 @@
 import * as cheerio from "cheerio";
+import type { VerifiedSource } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { hashContent } from "@/lib/agents/source-review-agent";
-import { SITE_URL } from "@/lib/brand";
+import { fetchText } from "@/lib/agents/http";
+import { findAdapter } from "@/lib/agents/source-adapters";
 import {
+  CORRESPONDENT_SOURCE_NAME,
   isHistoryHeritageRelevant,
   isNorthBiharRelevant,
 } from "@/lib/agents/north-bihar";
 
-const FETCH_TIMEOUT_MS = 15000;
 const MAX_BODY = 8000;
 
 interface ScrapedItem {
@@ -17,23 +19,8 @@ interface ScrapedItem {
   hash: string;
 }
 
-async function fetchHtml(url: string): Promise<string> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-  try {
-    const res = await fetch(url, {
-      signal: controller.signal,
-      headers: {
-        "User-Agent": `NorthBiharNowBot/1.0 (+${SITE_URL.replace(/\/$/, "")}/bot)`,
-        Accept: "text/html,application/xhtml+xml",
-      },
-      next: { revalidate: 0 },
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.text();
-  } finally {
-    clearTimeout(timer);
-  }
+async function fetchHtml(url: string, opts?: { accept?: string; warmup?: string }): Promise<string> {
+  return (await fetchText(url, opts)).text;
 }
 
 function isAllowedSourceUrl(url: string, domains: string[]): boolean {
@@ -75,18 +62,32 @@ function parseHtml(url: string, html: string): ScrapedItem | null {
   return { url, title, body, hash };
 }
 
-export async function scrapeSource(sourceId: string): Promise<{
-  created: number;
-  duplicates: number;
-  skipped: number;
-  errors: string[];
-}> {
+type ScrapeResult = { created: number; duplicates: number; skipped: number; errors: string[] };
+
+export async function scrapeSource(sourceId: string): Promise<ScrapeResult> {
   const source = await prisma.verifiedSource.findUnique({
     where: { id: sourceId },
   });
   if (!source || !source.isActive) {
     return { created: 0, duplicates: 0, skipped: 0, errors: ["Source not found or inactive"] };
   }
+  // Field reports arrive through /correspondent, not by scraping our own site.
+  if (source.name === CORRESPONDENT_SOURCE_NAME) {
+    return { created: 0, duplicates: 0, skipped: 0, errors: [] };
+  }
+
+  const result = await scrapeActiveSource(source);
+  const now = new Date();
+  await prisma.verifiedSource.update({
+    where: { id: source.id },
+    data: result.errors.length
+      ? { lastFetchedAt: now, lastFetchError: result.errors.join("; ").slice(0, 500), failureStreak: { increment: 1 } }
+      : { lastFetchedAt: now, lastFetchOkAt: now, lastFetchError: null, failureStreak: 0 },
+  });
+  return result;
+}
+
+async function scrapeActiveSource(source: VerifiedSource): Promise<ScrapeResult> {
 
   const isGovSource = source.trustLevel === "TIER_1_GOV";
   const errors: string[] = [];
@@ -103,7 +104,11 @@ export async function scrapeSource(sourceId: string): Promise<{
   }
 
   try {
-    const html = await fetchHtml(targetUrl);
+    const adapter = source.rssUrl ? undefined : findAdapter(targetUrl);
+    const html = await fetchHtml(targetUrl, {
+      accept: source.rssUrl ? "application/rss+xml,application/atom+xml,text/xml,text/html" : undefined,
+      warmup: adapter?.warmup,
+    });
 
     if (source.rssUrl && (html.includes("<rss") || html.includes("<feed"))) {
       const $ = cheerio.load(html, { xmlMode: true });
@@ -146,6 +151,22 @@ export async function scrapeSource(sourceId: string): Promise<{
         else if (r === "duplicate") duplicates++;
         else if (r === "skipped") skipped++;
       }
+    } else if (adapter) {
+      const items = adapter.extract(html, targetUrl, new Date());
+      for (const item of items) {
+        const r = await persistIngest(
+          source.id,
+          item.url,
+          item.title,
+          item.body,
+          hashContent(item.url, item.title, item.body),
+          isGovSource && !adapter.requireRelevance,
+          source.targetSection === "HISTORY"
+        );
+        if (r === "created") created++;
+        else if (r === "duplicate") duplicates++;
+        else if (r === "skipped") skipped++;
+      }
     } else {
       const item = parseHtml(targetUrl, html);
       if (item) {
@@ -172,6 +193,24 @@ export async function scrapeSource(sourceId: string): Promise<{
   return { created, duplicates, skipped, errors };
 }
 
+const TITLE_DEDUPE_DAYS = 14;
+
+/** Letters, marks and digits only, so "‘X, Y’" and "X Y" match — official tables repeat releases. */
+export function titleKey(title: string): string {
+  return title.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "");
+}
+
+async function hasRecentSameTitle(title: string): Promise<boolean> {
+  const key = titleKey(title);
+  if (key.length < 16) return false;
+  const since = new Date(Date.now() - TITLE_DEDUPE_DAYS * 24 * 60 * 60 * 1000);
+  const recent = await prisma.scrapedIngest.findMany({
+    where: { scrapedAt: { gte: since } },
+    select: { rawTitle: true },
+  });
+  return recent.some((r) => titleKey(r.rawTitle) === key);
+}
+
 async function persistIngest(
   sourceId: string,
   url: string,
@@ -192,6 +231,7 @@ async function persistIngest(
     where: { rawHtmlHash: hash },
   });
   if (existing) return "duplicate";
+  if (await hasRecentSameTitle(title)) return "duplicate";
 
   await prisma.scrapedIngest.create({
     data: {

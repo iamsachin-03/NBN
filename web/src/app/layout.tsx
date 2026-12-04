@@ -1,9 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Noto_Sans, Noto_Serif } from "next/font/google";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { Providers } from "./providers";
-import { SITE_NAME, SITE_NAME_HINDI, SITE_DOMAIN } from "@/lib/brand";
+import { SITE_NAME, SITE_NAME_HINDI, SITE_DOMAIN, SITE_URL } from "@/lib/brand";
+import { BRAND_COLORS } from "@/components/og/BrandMark";
 import { getExperience } from "@/lib/experience-server";
 import "./globals.css";
 
@@ -39,12 +41,21 @@ export const metadata: Metadata = {
     "Mithila",
     "northbiharnow",
   ],
-  icons: {
-    icon: {
-      url: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23FDF6E3'/%3E%3Crect x='1' y='1' width='30' height='30' fill='none' stroke='%23D97706' stroke-width='1.5'/%3E%3Crect x='3' y='3' width='26' height='26' fill='%23C41E3A' stroke='%23EA580C' stroke-width='1'/%3E%3Ccircle cx='16' cy='12' r='3' fill='%23F59E0B'/%3E%3Ctext x='16' y='23' text-anchor='middle' fill='white' font-size='8' font-family='sans-serif' font-weight='bold'%3ENBN%3C/text%3E%3C/svg%3E",
-      type: "image/svg+xml",
-    },
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "hi_IN",
+    alternateLocale: ["en_IN"],
   },
+  twitter: { card: "summary_large_image" },
+  appleWebApp: { capable: true, title: "NBN", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  themeColor: BRAND_COLORS.sindoor,
 };
 
 export default async function RootLayout({
@@ -77,6 +88,7 @@ export default async function RootLayout({
             <main className="madhubani-main">{children}</main>
             <Footer />
           </div>
+          <ServiceWorkerRegister />
         </Providers>
       </body>
     </html>

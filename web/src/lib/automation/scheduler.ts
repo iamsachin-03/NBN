@@ -50,21 +50,33 @@ export async function runLogged(id: PipelineId, trigger: "manual" | "cron" | "sc
   }
 }
 
+/**
+ * On by default: the full pipeline (fetch → publish every 3 h), history, and a standalone publish
+ * step every 15 min so approvals go live without waiting for — or depending on — a slow fetch.
+ */
+const DEFAULT_ENABLED = new Set<PipelineId>(["full_pipeline", "history_pipeline", "publish_agent", "alerts_digest"]);
+
 export async function ensureSchedules() {
-  const existing = new Set((await prisma.agentSchedule.findMany({ select: { id: true } })).map((s) => s.id));
+  const rows = await prisma.agentSchedule.findMany({ select: { id: true, enabled: true, lastRunAt: true } });
+  const existing = new Set(rows.map((s) => s.id));
   const missing = PIPELINE_IDS.filter((id) => !existing.has(id));
-  if (missing.length === 0) return;
-  await prisma.agentSchedule.createMany({
-    data: missing.map((id) => ({
-      id,
-      label: PIPELINES[id].label,
-      intervalMinutes: PIPELINES[id].defaultInterval,
-      // The full pipeline already covers the individual agents, so they start off.
-      enabled: id === "full_pipeline" || id === "history_pipeline" || id === "alerts_digest",
-      nextRunAt: new Date(),
-    })),
-    skipDuplicates: true,
-  });
+  if (missing.length > 0) {
+    await prisma.agentSchedule.createMany({
+      data: missing.map((id) => ({
+        id,
+        label: PIPELINES[id].label,
+        intervalMinutes: PIPELINES[id].defaultInterval,
+        enabled: DEFAULT_ENABLED.has(id),
+        nextRunAt: new Date(),
+      })),
+      skipDuplicates: true,
+    });
+  }
+  // Databases created before publish was on by default: enable it once, unless an admin has run it.
+  const publish = rows.find((r) => r.id === "publish_agent");
+  if (publish && !publish.enabled && !publish.lastRunAt) {
+    await prisma.agentSchedule.update({ where: { id: "publish_agent" }, data: { enabled: true, nextRunAt: new Date() } });
+  }
 }
 
 /** Runs every enabled schedule whose nextRunAt has passed. Call from cron every 5–15 minutes. */

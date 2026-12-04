@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth, isStrictAdmin } from "@/auth";
-import { getAutomationDashboard } from "@/lib/automation/dashboard";
+import { getAutomationDashboard, type AutomationDashboard } from "@/lib/automation/dashboard";
 import { getAlertStats } from "@/lib/alerts/stats";
 import { DIVISIONS, districtsOfDivision } from "@/lib/geo";
 import { AutomationControls } from "./AutomationControls";
@@ -40,13 +40,15 @@ export default async function AutomationPage() {
           <h1 className="text-2xl font-bold">Automation</h1>
           <p className="mt-1 text-sm text-stone-600">
             Agents classify every ingest by district, rules decide publish/queue/reject, schedules run the pipelines.
-            Point one cron at <code className="rounded bg-stone-100 px-1 dark:bg-stone-800">POST /api/agents/tick</code> every 5–15 minutes.
+            In production the server ticks schedules itself every 5 minutes (<code className="rounded bg-stone-100 px-1 dark:bg-stone-800">NBN_SCHEDULER</code>); on multi-instance hosts set it to <code className="rounded bg-stone-100 px-1 dark:bg-stone-800">off</code> and point one cron at <code className="rounded bg-stone-100 px-1 dark:bg-stone-800">POST /api/agents/tick</code>.
           </p>
         </div>
         <Link href="/admin/review" className="btn-brand px-4 py-2 text-sm">
           Review queue ({d.byStatus.PENDING_REVIEW ?? 0})
         </Link>
       </div>
+
+      <PipelineHealthBanner health={d.pipelineHealth} />
 
       <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <Kpi label="RAW (awaiting review agent)" value={String(d.byStatus.RAW ?? 0)} />
@@ -149,6 +151,45 @@ export default async function AutomationPage() {
           </ul>
         )}
       </section>
+    </div>
+  );
+}
+
+function PipelineHealthBanner({ health }: { health: AutomationDashboard["pipelineHealth"] }) {
+  const { approvedWaiting, backlogStale, lastPublishedAt, failingSources } = health;
+  if (!backlogStale && failingSources.length === 0) {
+    return (
+      <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">
+        ✓ Pipeline healthy — {approvedWaiting} approved waiting · last story published{" "}
+        {lastPublishedAt ? new Date(lastPublishedAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) : "never"} (IST)
+      </p>
+    );
+  }
+  return (
+    <div className="space-y-2 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200" role="alert">
+      {backlogStale && (
+        <p>
+          <b>{approvedWaiting} approved stories are not live yet.</b> The oldest has waited over 30 minutes — check that the
+          publish schedule below is enabled and that the server scheduler (or the tick cron) is running.
+        </p>
+      )}
+      {failingSources.length > 0 && (
+        <div>
+          <p className="font-semibold">
+            {failingSources.length} source{failingSources.length > 1 ? "s" : ""} failing —{" "}
+            <Link href="/admin/sources" className="underline">
+              manage sources
+            </Link>
+          </p>
+          <ul className="mt-1 list-disc pl-5 text-xs">
+            {failingSources.map((s) => (
+              <li key={s.id}>
+                {s.name}: {s.lastFetchError} ({s.failureStreak}×)
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }

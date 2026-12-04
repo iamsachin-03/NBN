@@ -1,12 +1,13 @@
 import { createHmac } from "crypto";
 import { NextResponse } from "next/server";
+import { safeEqual } from "@/lib/security/request";
 import { prisma, isDatabaseReady } from "@/lib/db/prisma";
 
 function verifyWebhookSignature(body: string, signature: string): boolean {
   const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
-  if (!secret) return false;
+  if (!secret || !signature) return false;
   const expected = createHmac("sha256", secret).update(body).digest("hex");
-  return expected === signature;
+  return safeEqual(expected, signature);
 }
 
 export async function POST(request: Request) {
@@ -17,11 +18,17 @@ export async function POST(request: Request) {
   const body = await request.text();
   const signature = request.headers.get("x-razorpay-signature") ?? "";
 
-  if (process.env.RAZORPAY_WEBHOOK_SECRET && !verifyWebhookSignature(body, signature)) {
+  // Unsigned events could mark any campaign as paid, so a missing secret rejects everything.
+  if (!verifyWebhookSignature(body, signature)) {
     return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
   }
 
-  const event = JSON.parse(body);
+  let event;
+  try {
+    event = JSON.parse(body);
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
   if (event.event === "payment.captured") {
     const orderId = event.payload?.payment?.entity?.order_id;
     if (orderId) {

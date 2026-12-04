@@ -66,6 +66,15 @@ export const NORTH_BIHAR_KEYWORDS = [
   "बेगूसराय",
 ];
 
+const MIN_ALIAS_LENGTH = 5;
+
+/** Name, Hindi name, HQ town and longer aliases per North Bihar district — e.g. "बेतिया" → West Champaran. */
+const DISTRICT_NEEDLES: [string, string[]][] = NORTH_BIHAR_DISTRICTS.map((name) => {
+  const info = DISTRICT_INFO.find((d) => d.name === name);
+  const needles = [name, ...(info ? [info.nameHi, info.hq, ...info.aliases.filter((a) => a.length >= MIN_ALIAS_LENGTH)] : [])];
+  return [name, [...new Set(needles.map((n) => n.toLowerCase()))]];
+});
+
 export function scoreNorthBiharRelevance(text: string): {
   score: number;
   matches: string[];
@@ -73,10 +82,8 @@ export function scoreNorthBiharRelevance(text: string): {
   const lower = text.toLowerCase();
   const matches: string[] = [];
 
-  for (const d of NORTH_BIHAR_DISTRICTS) {
-    if (lower.includes(d.toLowerCase())) {
-      matches.push(d);
-    }
+  for (const [district, needles] of DISTRICT_NEEDLES) {
+    if (needles.some((n) => lower.includes(n))) matches.push(district);
   }
 
   for (const kw of NORTH_BIHAR_KEYWORDS) {
@@ -93,7 +100,7 @@ export function scoreNorthBiharRelevance(text: string): {
     (m) => !NORTH_BIHAR_DISTRICTS.includes(m as typeof NORTH_BIHAR_DISTRICTS[number])
   ).length;
   score += Math.min(0.35, keywordHits * 0.08);
-  if (lower.includes("bihar")) score += 0.1;
+  if (lower.includes("bihar") || lower.includes("बिहार")) score += 0.1;
 
   return { score: Math.min(1, score), matches: [...new Set(matches)] };
 }
@@ -125,37 +132,26 @@ export function inferDistrict(text: string): string {
   return UNKNOWN_DISTRICT;
 }
 
+/**
+ * Keyword rules in priority order. Leading `\b` stops matches inside other words ("department" is not art,
+ * "camp" is not an MP); short terms are bounded on both sides. Bare "government" is deliberately absent —
+ * every official release says it, and the source type decides those instead.
+ */
+const CATEGORY_RULES: [RegExp, string][] = [
+  [/\b(?:flood|embankment|roads?\b|bridge|highway|infrastructure|wrd\b)/i, "Infrastructure"],
+  [/\b(?:health|hospital|medical|aiims|opd\b)/i, "Health"],
+  [/\b(?:education|school|college|universit|bpsc|teacher|lnmu)/i, "Education"],
+  [/\b(?:agricultur|farmer|makhana|litchi|crops?\b|msp\b|fpos?\b)/i, "Agriculture"],
+  [/\b(?:business|startup|industr|trade\b|traders?\b|markets?\b|commerce|economy|msme|invest|export)/i, "Business"],
+  [/\b(?:crime|arrest|police)/i, "Crime"],
+  [/\b(?:history|heritage|ancient|vidyapati|archaeolog|dynast|colonial|monument|forts?\b|raj\b|excavat)/i, "History"],
+  [/\b(?:arts?\b|artist|artisan|madhubani|culture|cultural|festival|maithili)/i, "Culture"],
+  [/\b(?:election|polls?\b|polling|mlas?\b|mps?\b|cabinet)/i, "Politics"],
+];
+
 export function inferCategory(text: string, sourceType?: string): string {
-  const lower = text.toLowerCase();
-  if (/flood|embankment|road|bridge|highway|infrastructure|wrd/i.test(lower)) {
-    return "Infrastructure";
-  }
-  if (/health|hospital|medical|aiims|opd/i.test(lower)) return "Health";
-  if (/education|school|college|university|bpsc|teacher|lnmu/i.test(lower)) {
-    return "Education";
-  }
-  if (/agriculture|farmer|makhana|litchi|crop|msp|fpo/i.test(lower)) {
-    return "Agriculture";
-  }
-  if (
-    /business|startup|industry|trade|market|commerce|economy|msme|invest|export/i.test(
-      lower
-    )
-  ) {
-    return "Business";
-  }
-  if (/crime|arrest|police/i.test(lower)) return "Crime";
-  if (
-    /history|heritage|ancient|vidyapati|archaeolog|dynasty|colonial|monument|fort|raj\b|excavat/i.test(
-      lower
-    )
-  ) {
-    return "History";
-  }
-  if (/art|madhubani|culture|festival|maithili/i.test(lower)) return "Culture";
-  if (/election|poll|mla|mp|cabinet|govt|government/i.test(lower)) {
-    return "Politics";
-  }
+  const rule = CATEGORY_RULES.find(([pattern]) => pattern.test(text));
+  if (rule) return rule[1];
 
   switch (sourceType) {
     case "GOVERNMENT":

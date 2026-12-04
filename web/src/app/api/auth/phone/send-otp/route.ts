@@ -1,12 +1,16 @@
 import { NextResponse } from "next/server";
+import { limitByIp } from "@/lib/security/request";
 import { z } from "zod";
-import { sendOtp } from "@/lib/auth/otp";
+import { otpDelivery, sendOtp } from "@/lib/auth/otp";
 
 const schema = z.object({
   phone: z.string().min(10).max(15),
 });
 
 export async function POST(request: Request) {
+  const limited = await limitByIp(request, "otp-send", 10, 3600);
+  if (limited) return limited;
+
   try {
     const body = await request.json();
     const { phone } = schema.parse(body);
@@ -17,7 +21,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       ok: true,
       message: "OTP sent",
-      devMode: process.env.OTP_DEV_MODE === "true",
+      devMode: otpDelivery() === "dev",
     });
   } catch (e) {
     if (e instanceof z.ZodError) {

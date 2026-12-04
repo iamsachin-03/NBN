@@ -5,6 +5,13 @@ import { prisma } from "@/lib/db/prisma";
 import type { Role } from "@prisma/client";
 import type { JWT } from "next-auth/jwt";
 import { verifyPassword } from "@/lib/auth/password";
+import { isLocalTestAccount } from "@/lib/auth/test-account";
+import { rateLimit } from "@/lib/rate-limit";
+import { clientIp } from "@/lib/security/request";
+
+const LOGIN_WINDOW_SEC = 15 * 60;
+const LOGIN_MAX_PER_ACCOUNT = 10;
+const LOGIN_MAX_PER_IP = 30;
 
 async function upsertGoogleUser(email: string, name?: string | null, image?: string | null) {
   const bootstrapAdmin =
@@ -91,11 +98,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         email: { label: "Email or username", type: "text" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(credentials) {
-        const identifier = String(credentials?.email ?? "").trim().toLowerCase();
+      async authorize(credentials, request) {
+        const email = String(credentials?.email ?? "").trim().toLowerCase();
         const password = String(credentials?.password ?? "");
-        const email = identifier === "test" ? "test@northbiharnow.local" : identifier;
         if (!email || !password) return null;
+        if (isLocalTestAccount(email) && process.env.NODE_ENV === "production") return null;
+        const ip = clientIp(request.headers);
+        const [perAccount, perIp] = await Promise.all([
+          rateLimit(`login:${email}`, LOGIN_MAX_PER_ACCOUNT, LOGIN_WINDOW_SEC),
+          rateLimit(`login-ip:${ip}`, LOGIN_MAX_PER_IP, LOGIN_WINDOW_SEC),
+        ]);
+        if (!perAccount.ok || !perIp.ok) return null;
         const user = await prisma.user.findUnique({ where: { email } });
         if (!user?.passwordHash || !(await verifyPassword(password, user.passwordHash))) return null;
         return { id: user.id, name: user.name, email: user.email, image: user.image };

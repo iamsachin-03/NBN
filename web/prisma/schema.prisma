@@ -114,6 +114,10 @@ model VerifiedSource {
   scrapePath      String?
   rssUrl          String?
   isActive        Boolean          @default(true)
+  lastFetchedAt   DateTime?
+  lastFetchOkAt   DateTime?
+  lastFetchError  String?
+  failureStreak   Int              @default(0)
   verifiedAt      DateTime?
   verifiedById    String?
   verifiedBy      User?            @relation("SourceVerifier", fields: [verifiedById], references: [id])
