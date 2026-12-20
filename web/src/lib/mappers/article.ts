@@ -3,6 +3,7 @@ import { NEWS_DESK, SITE_NAME } from "@/lib/brand";
 import type { NewsArticle, TopStoryCard } from "@/lib/types";
 import { CATEGORY_STORY_META } from "@/lib/constants";
 import { parseCitations } from "@/lib/newsroom/citations";
+import { parseFormats } from "@/lib/newsroom/formats";
 
 type OptionalFields = "sourceUrl" | "pinnedUntil" | "expiresAt" | "verification" | "citations" | "formats";
 
@@ -37,6 +38,7 @@ export function mapArticleToNews(
     verified: article.verified,
     verification: article.verification ?? (article.verified ? "OFFICIAL_SOURCE" : "SINGLE_SOURCE"),
     citations: parseCitations(article.citations),
+    formats: parseFormats(article.formats),
     publishedAt: article.publishedAt?.toISOString() ?? article.createdAt.toISOString(),
     updatedAt: article.updatedAt.toISOString(),
     breaking: article.breaking,

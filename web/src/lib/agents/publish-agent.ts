@@ -7,8 +7,10 @@ import { loadActiveRules, pickRule } from "@/lib/automation/rules";
 import { defaultArticleExpiry } from "@/lib/content-retention";
 import { buildBrief, excerptOf } from "@/lib/newsroom/brief";
 import { isVerifiedLevel, mergeCitations, verificationFor } from "@/lib/newsroom/citations";
-import { distinctPublishers } from "@/lib/newsroom/publishers";
-import type { Prisma, ReviewDecision } from "@prisma/client";
+import { draftFormats } from "@/lib/newsroom/formats";
+import { distinctPublishers, lookupPublisher } from "@/lib/newsroom/publishers";
+import { Prisma, type ReviewDecision } from "@prisma/client";
+import { SITE_NAME } from "@/lib/brand";
 
 /** Unreviewed items stop waiting after this; the safe default is not publishing. */
 export const REVIEW_WINDOW_HOURS = 24;
@@ -243,6 +245,14 @@ async function publishIngest(ingest: ApprovedIngest): Promise<boolean> {
   const brief = buildBrief(ingest.rawTitle, ingest.rawBody);
   const body = ownText ? ingest.rawBody : brief || ingest.rawBody || ingest.rawTitle;
   const excerpt = excerptOf(ownText ? ingest.rawBody : brief, ingest.rawBody || ingest.rawTitle);
+  const formats = await draftFormats({
+    title: ingest.rawTitle,
+    sourceText: ingest.rawBody,
+    brief: body,
+    district,
+    category,
+    publisher: lookupPublisher(ownPublisher).name || ownPublisher,
+  });
 
   const article = await prisma.$transaction(async (tx) => {
     const a = await tx.article.create({
@@ -257,6 +267,7 @@ async function publishIngest(ingest: ApprovedIngest): Promise<boolean> {
         verification,
         verified: isVerifiedLevel(verification),
         citations: citations as Prisma.InputJsonValue,
+        formats: formats as Prisma.InputJsonValue,
         published: true,
         publishedAt: new Date(),
         sourceUrl: ingest.rawUrl,
@@ -307,4 +318,42 @@ async function publishIngest(ingest: ApprovedIngest): Promise<boolean> {
     return a;
   });
   return Boolean(article);
+}
+
+const FORMAT_BACKFILL_BATCH = 100;
+
+const formatsInclude = {
+  source: { select: { name: true } },
+  ingests: { where: { status: "PUBLISHED" }, select: { rawBody: true, publisher: true }, take: 1 },
+} satisfies Prisma.ArticleInclude;
+
+async function writeFormats(a: Prisma.ArticleGetPayload<{ include: typeof formatsInclude }>): Promise<void> {
+  const lead = a.ingests[0];
+  const publisher = lead?.publisher ?? a.source?.name ?? SITE_NAME;
+  const formats = await draftFormats({
+    title: a.title,
+    sourceText: lead?.rawBody || a.body,
+    brief: a.body,
+    district: a.district,
+    category: a.category,
+    publisher: lookupPublisher(publisher).name || publisher,
+  });
+  await prisma.article.update({ where: { id: a.id }, data: { formats: formats as Prisma.InputJsonValue } });
+}
+
+/** Rebuilds one story's formats, e.g. after an editor changes its headline. */
+export async function refreshFormats(articleId: string): Promise<void> {
+  const article = await prisma.article.findUnique({ where: { id: articleId }, include: formatsInclude });
+  if (article) await writeFormats(article);
+}
+
+/** Generates reader formats for live stories published before formats existed. */
+export async function fillMissingFormats(): Promise<number> {
+  const articles = await prisma.article.findMany({
+    where: { published: true, formats: { equals: Prisma.DbNull } },
+    include: formatsInclude,
+    take: FORMAT_BACKFILL_BATCH,
+  });
+  for (const a of articles) await writeFormats(a);
+  return articles.length;
 }

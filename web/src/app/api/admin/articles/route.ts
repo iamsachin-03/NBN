@@ -3,6 +3,7 @@ import { auth, isAdmin } from "@/auth";
 import { prisma, isDatabaseReady } from "@/lib/db/prisma";
 import { defaultArticleExpiry } from "@/lib/content-retention";
 import { invalidateArticleCache } from "@/lib/cache/articles";
+import { refreshFormats } from "@/lib/agents/publish-agent";
 
 export async function GET() {
   if (!(await isDatabaseReady())) return NextResponse.json({ error: "Database unavailable" }, { status: 503 });
@@ -38,6 +39,7 @@ export async function PATCH(request: Request) {
             ...(typeof body.expiresAt === "string" ? { expiresAt: new Date(body.expiresAt) } : {}),
           };
   const article = await prisma.article.update({ where: { id: String(body.id) }, data });
+  if ("title" in data) await refreshFormats(article.id);
   await invalidateArticleCache();
   return NextResponse.json({ data: article });
 }

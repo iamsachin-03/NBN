@@ -1,6 +1,6 @@
 import { scrapeAllActiveSources, scrapeHistorySources } from "@/lib/agents/scraper-agent";
 import { runCorrespondentAgent } from "@/lib/agents/correspondent-agent";
-import { processReviewQueue, publishApprovedIngests } from "@/lib/agents/publish-agent";
+import { fillMissingFormats, processReviewQueue, publishApprovedIngests } from "@/lib/agents/publish-agent";
 import { prisma } from "@/lib/db/prisma";
 import { archiveExpiredArticles } from "@/lib/content-retention";
 import { mergeDuplicateArticles } from "@/lib/newsroom/cluster";
@@ -11,6 +11,7 @@ export type PipelineResult = {
   review: Awaited<ReturnType<typeof processReviewQueue>>;
   published: number;
   merged: number;
+  formatted: number;
   archived: number;
 };
 
@@ -28,9 +29,10 @@ export async function runFullPipeline(): Promise<PipelineResult> {
   const review = await processReviewQueue();
   const published = await publishApprovedIngests();
   const merged = await mergeDuplicateArticles();
+  const formatted = await fillMissingFormats();
   const archived = await archiveExpiredArticles();
 
-  return { fetch, correspondent, review, published, merged, archived };
+  return { fetch, correspondent, review, published, merged, formatted, archived };
 }
 
 export type HistoryPipelineResult = {
