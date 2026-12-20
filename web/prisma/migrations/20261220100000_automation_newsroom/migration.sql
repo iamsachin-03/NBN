@@ -64,3 +64,9 @@ WHERE "verification" = 'SINGLE_SOURCE';
 UPDATE "Article" a SET "citations" = jsonb_build_array(jsonb_build_object('publisher', s."name", 'url', a."sourceUrl"))
 FROM "VerifiedSource" s
 WHERE a."sourceId" = s."id" AND a."sourceUrl" IS NOT NULL;
+
+UPDATE "ContentReview" r SET
+  "expiresAt" = NOW() + INTERVAL '24 hours',
+  "holdReason" = COALESCE(r."holdReason", 'Queued before the newsroom upgrade')
+FROM "ScrapedIngest" i
+WHERE r."ingestId" = i."id" AND i."status" = 'PENDING_REVIEW' AND r."expiresAt" IS NULL;
