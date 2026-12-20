@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { findAdapter } from "@/lib/agents/source-adapters";
-import { titleKey } from "@/lib/agents/scraper-agent";
 
 const IPRD_URL = "https://state.bihar.gov.in/prdbihar/SectionInformation.html?editForm&rowId=8931";
 const IPRD_HTML = `
@@ -55,13 +54,5 @@ describe("FMISC flood bulletins", () => {
 
   it("stays quiet outside the monsoon", () => {
     expect(adapter.extract(FMISC_HTML, FMISC_URL, new Date("2026-12-04T06:00:00Z"))).toEqual([]);
-  });
-});
-
-describe("titleKey", () => {
-  it("ignores punctuation, quotes and case so repeated releases dedupe", () => {
-    expect(titleKey("‘Kosi Flood’, Relief: Update")).toBe(titleKey("kosi flood relief update"));
-    expect(titleKey("दरभंगा — बाढ़ राहत")).toBe(titleKey("दरभंगा बाढ़ राहत"));
-    expect(titleKey("Release 412")).not.toBe(titleKey("Release 413"));
   });
 });

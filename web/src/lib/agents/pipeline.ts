@@ -3,30 +3,34 @@ import { runCorrespondentAgent } from "@/lib/agents/correspondent-agent";
 import { processReviewQueue, publishApprovedIngests } from "@/lib/agents/publish-agent";
 import { prisma } from "@/lib/db/prisma";
 import { archiveExpiredArticles } from "@/lib/content-retention";
+import { mergeDuplicateArticles } from "@/lib/newsroom/cluster";
 
 export type PipelineResult = {
   fetch: Awaited<ReturnType<typeof scrapeAllActiveSources>>;
   correspondent: Awaited<ReturnType<typeof runCorrespondentAgent>>;
   review: Awaited<ReturnType<typeof processReviewQueue>>;
   published: number;
+  merged: number;
   archived: number;
 };
 
 /**
- * Full news pipeline for minimum ops (1 editor + cron):
- * 1. Fetch Agent — scrape North Bihar sources
+ * Full news pipeline for a small desk (2–3 editors + scheduler):
+ * 1. Fetch Agent — district feeds, official sources, corroboration feeds; clusters repeat reports
  * 2. Correspondent Agent — process field drafts
- * 3. Review Agent — score & route to queue / auto-approve
- * 4. Publish Agent — publish approved stories
+ * 3. Review Agent — confidence routing: auto-publish, editor queue, hold, reject; expires stale queue items
+ * 4. Publish Agent — briefs with citations and honest verification labels
+ * 5. Merge duplicates that slipped through, archive expired stories
  */
 export async function runFullPipeline(): Promise<PipelineResult> {
   const fetch = await scrapeAllActiveSources();
   const correspondent = await runCorrespondentAgent();
   const review = await processReviewQueue();
   const published = await publishApprovedIngests();
+  const merged = await mergeDuplicateArticles();
   const archived = await archiveExpiredArticles();
 
-  return { fetch, correspondent, review, published, archived };
+  return { fetch, correspondent, review, published, merged, archived };
 }
 
 export type HistoryPipelineResult = {

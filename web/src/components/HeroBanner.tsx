@@ -38,7 +38,7 @@ export function HeroBanner({ article }: { article: NewsArticle }) {
           <SourceTooltip
             sourceName={article.sourceName}
             sourceUrl={article.sourceUrl}
-            verified={article.verified}
+            verification={article.verification}
             dark
           />
         </div>

@@ -6,17 +6,23 @@ import { fetchText } from "@/lib/agents/http";
 import { findAdapter } from "@/lib/agents/source-adapters";
 import {
   CORRESPONDENT_SOURCE_NAME,
+  inferDistrict,
   isHistoryHeritageRelevant,
   isNorthBiharRelevant,
+  NORTH_BIHAR_DISTRICTS,
 } from "@/lib/agents/north-bihar";
+import { lookupPublisher } from "@/lib/newsroom/publishers";
+import { attachCitation, findClusterLead, promoteLead } from "@/lib/newsroom/cluster";
+import { canonicalUrl, hasSubstantiveBody, stripPublisherSuffix, titleKeyOf } from "@/lib/newsroom/text";
 
 const MAX_BODY = 8000;
+const FEED_ITEMS = 15;
+const MAX_ITEM_AGE_HOURS = 72;
 
 interface ScrapedItem {
   url: string;
   title: string;
   body: string;
-  hash: string;
 }
 
 async function fetchHtml(url: string, opts?: { accept?: string; warmup?: string }): Promise<string> {
@@ -58,8 +64,7 @@ function parseHtml(url: string, html: string): ScrapedItem | null {
 
   if (!title || body.length < 80) return null;
 
-  const hash = hashContent(url, title, body);
-  return { url, title, body, hash };
+  return { url, title, body };
 }
 
 type ScrapeResult = { created: number; duplicates: number; skipped: number; errors: string[] };
@@ -112,19 +117,32 @@ async function scrapeActiveSource(source: VerifiedSource): Promise<ScrapeResult>
 
     if (source.rssUrl && (html.includes("<rss") || html.includes("<feed"))) {
       const $ = cheerio.load(html, { xmlMode: true });
-      const itemEls = $("item, entry").slice(0, 10).toArray();
+      const itemEls = $("item, entry").slice(0, FEED_ITEMS).toArray();
+      const now = Date.now();
 
       for (const el of itemEls) {
         const link =
           $(el).find("link").attr("href") ||
           $(el).find("link").text().trim() ||
           "";
-        let title = cleanFeedText($(el).find("title").text());
-        let body =
-          cleanFeedText($(el).find("description").text() || $(el).find("content").text()).slice(0, MAX_BODY);
+        const publisher = $(el).find("source").text().trim() || null;
+        let title = stripPublisherSuffix(cleanFeedText($(el).find("title").text()), publisher);
+        let body = cleanFeedText(
+          $(el).find("content\\:encoded").text() || $(el).find("description").text() || $(el).find("content").text()
+        ).slice(0, MAX_BODY);
         if (!link || !title) continue;
 
-        if (body.length < 100 && isAllowedSourceUrl(link, source.domainAllowlist)) {
+        const dateText = $(el).find("pubDate").text() || $(el).find("published").text() || $(el).find("updated").text();
+        const publishedAt = dateText ? new Date(dateText) : null;
+        const validDate = publishedAt && !Number.isNaN(publishedAt.getTime()) ? publishedAt : null;
+        if (validDate && now - validDate.getTime() > MAX_ITEM_AGE_HOURS * 3_600_000) {
+          skipped++;
+          continue;
+        }
+
+        // Google News links are redirects; fetching them returns Google's page, not the story.
+        const isRedirect = new URL(link).hostname.endsWith("news.google.com");
+        if (body.length < 100 && !isRedirect && isAllowedSourceUrl(link, source.domainAllowlist)) {
           try {
             const articleHtml = await fetchHtml(link);
             const parsed = parseHtml(link, articleHtml);
@@ -137,16 +155,7 @@ async function scrapeActiveSource(source: VerifiedSource): Promise<ScrapeResult>
           }
         }
 
-        const hash = hashContent(link, title, body);
-        const r = await persistIngest(
-          source.id,
-          link,
-          title,
-          body,
-          hash,
-          isGovSource,
-          source.targetSection === "HISTORY"
-        );
+        const r = await persistIngest(source, { url: link, title, body, publisher, publishedAt: validDate }, isGovSource);
         if (r === "created") created++;
         else if (r === "duplicate") duplicates++;
         else if (r === "skipped") skipped++;
@@ -154,15 +163,7 @@ async function scrapeActiveSource(source: VerifiedSource): Promise<ScrapeResult>
     } else if (adapter) {
       const items = adapter.extract(html, targetUrl, new Date());
       for (const item of items) {
-        const r = await persistIngest(
-          source.id,
-          item.url,
-          item.title,
-          item.body,
-          hashContent(item.url, item.title, item.body),
-          isGovSource && !adapter.requireRelevance,
-          source.targetSection === "HISTORY"
-        );
+        const r = await persistIngest(source, item, isGovSource && !adapter.requireRelevance);
         if (r === "created") created++;
         else if (r === "duplicate") duplicates++;
         else if (r === "skipped") skipped++;
@@ -170,15 +171,7 @@ async function scrapeActiveSource(source: VerifiedSource): Promise<ScrapeResult>
     } else {
       const item = parseHtml(targetUrl, html);
       if (item) {
-        const r = await persistIngest(
-          source.id,
-          item.url,
-          item.title,
-          item.body,
-          item.hash,
-          isGovSource,
-          source.targetSection === "HISTORY"
-        );
+        const r = await persistIngest(source, item, isGovSource);
         if (r === "created") created++;
         else if (r === "duplicate") duplicates++;
         else if (r === "skipped") skipped++;
@@ -193,57 +186,94 @@ async function scrapeActiveSource(source: VerifiedSource): Promise<ScrapeResult>
   return { created, duplicates, skipped, errors };
 }
 
-const TITLE_DEDUPE_DAYS = 14;
+type IncomingItem = { url: string; title: string; body: string; publisher?: string | null; publishedAt?: Date | null };
 
-/** Letters, marks and digits only, so "‘X, Y’" and "X Y" match — official tables repeat releases. */
-export function titleKey(title: string): string {
-  return title.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "");
+/** A district named in the text wins; otherwise a district-desk feed files the story under its own district. */
+function districtFor(source: VerifiedSource, text: string): string {
+  const inferred = inferDistrict(text);
+  const named = (NORTH_BIHAR_DISTRICTS as readonly string[]).includes(inferred);
+  return named || !source.district ? inferred : source.district;
 }
 
-async function hasRecentSameTitle(title: string): Promise<boolean> {
-  const key = titleKey(title);
-  if (key.length < 16) return false;
-  const since = new Date(Date.now() - TITLE_DEDUPE_DAYS * 24 * 60 * 60 * 1000);
-  const recent = await prisma.scrapedIngest.findMany({
-    where: { scrapedAt: { gte: since } },
-    select: { rawTitle: true },
-  });
-  return recent.some((r) => titleKey(r.rawTitle) === key);
-}
-
+/**
+ * Stores one item unless it is irrelevant, from a non-news outlet, or already known. A report of an event
+ * we already have joins that event's cluster as corroboration instead of becoming a second story.
+ */
 async function persistIngest(
-  sourceId: string,
-  url: string,
-  title: string,
-  body: string,
-  hash: string,
-  skipRelevanceCheck = false,
-  historySource = false
+  source: VerifiedSource,
+  item: IncomingItem,
+  skipRelevanceCheck = false
 ): Promise<"created" | "duplicate" | "skipped" | "error"> {
-  if (!skipRelevanceCheck) {
-    const relevant = historySource
-      ? isHistoryHeritageRelevant(`${title} ${body}`)
-      : isNorthBiharRelevant(`${title} ${body}`, 0.12);
+  const text = `${item.title} ${item.body}`;
+  if (!skipRelevanceCheck && !source.district) {
+    const relevant =
+      source.targetSection === "HISTORY" ? isHistoryHeritageRelevant(text) : isNorthBiharRelevant(text, 0.12);
     if (!relevant) return "skipped";
   }
 
+  const publisher = item.publisher ?? (lookupPublisher(source.name).known ? lookupPublisher(source.name).name : source.name);
+  if (lookupPublisher(publisher).blocked) return "skipped";
+
+  const url = canonicalUrl(item.url);
+  const hash = hashContent(url, item.title, item.body);
   const existing = await prisma.scrapedIngest.findFirst({
-    where: { rawHtmlHash: hash },
+    where: { OR: [{ rawHtmlHash: hash }, { rawUrl: { in: [url, item.url] } }] },
+    select: { id: true },
   });
   if (existing) return "duplicate";
-  if (await hasRecentSameTitle(title)) return "duplicate";
 
-  await prisma.scrapedIngest.create({
+  const district = districtFor(source, text);
+  const titleKey = titleKeyOf(item.title);
+  const hasFullText = hasSubstantiveBody(item.title, item.body);
+  const lead = await findClusterLead(titleKey, district);
+  if (lead && lead.status !== "PUBLISHED" && !lead.hasFullText && hasFullText) {
+    const created = await createIngest(source, item, { url, hash, publisher, district, titleKey, hasFullText });
+    await promoteLead(lead.id, created.id);
+    return "created";
+  }
+  if (lead) {
+    await createIngest(source, item, {
+      url, hash, publisher, district, titleKey, hasFullText, clusterLeadId: lead.id, articleId: lead.articleId, status: "DUPLICATE",
+    });
+    if (lead.articleId) await attachCitation(lead.articleId, { publisher, url, title: item.title });
+    return "duplicate";
+  }
+  await createIngest(source, item, { url, hash, publisher, district, titleKey, hasFullText });
+  return "created";
+}
+
+function createIngest(
+  source: VerifiedSource,
+  item: IncomingItem,
+  fields: {
+    url: string;
+    hash: string;
+    publisher: string;
+    district: string;
+    titleKey: string;
+    hasFullText: boolean;
+    clusterLeadId?: string;
+    articleId?: string | null;
+    status?: "DUPLICATE";
+  }
+) {
+  return prisma.scrapedIngest.create({
     data: {
-      sourceId,
-      rawUrl: url,
-      rawTitle: title,
-      rawBody: body,
-      rawHtmlHash: hash,
-      status: "RAW",
+      sourceId: source.id,
+      rawUrl: fields.url,
+      rawTitle: item.title,
+      rawBody: item.body,
+      rawHtmlHash: fields.hash,
+      publisher: fields.publisher,
+      publishedAt: item.publishedAt ?? null,
+      district: fields.district,
+      titleKey: fields.titleKey,
+      hasFullText: fields.hasFullText,
+      clusterLeadId: fields.clusterLeadId ?? null,
+      articleId: fields.articleId ?? null,
+      status: fields.status ?? "RAW",
     },
   });
-  return "created";
 }
 
 export async function scrapeAllActiveSources(): Promise<{

@@ -1,6 +1,38 @@
 import type { PrismaClient, SourceTarget } from "@prisma/client";
 import { CORRESPONDENT_SOURCE_NAME } from "../src/lib/agents/north-bihar";
 import { SITE_DOMAIN, SITE_URL } from "../src/lib/brand";
+import { DISTRICT_INFO, DIVISIONS } from "../src/lib/geo";
+
+/** Prabhat Khabar's section slug where it differs from ours. */
+const PRABHAT_KHABAR_SLUG: Record<string, string> = { "east-champaran": "motihari", "west-champaran": "bettiah" };
+
+/**
+ * One full-text desk per district — the backbone of district coverage. Bhagalpur's desk mostly covers the city
+ * south of the Ganga, so it carries no home district and only Naugachia-area stories pass the relevance gate.
+ */
+export const DISTRICT_DESK_SOURCES = DISTRICT_INFO.map((d) => ({
+  name: `Prabhat Khabar — ${d.name}`,
+  baseUrl: "https://www.prabhatkhabar.com",
+  type: "NEWS_AGENCY" as const,
+  trustLevel: "TIER_3_COMMERCIAL" as const,
+  domainAllowlist: ["prabhatkhabar.com"],
+  rssUrl: `https://www.prabhatkhabar.com/state/bihar/${PRABHAT_KHABAR_SLUG[d.slug] ?? d.slug}/feed`,
+  ...(d.partial ? {} : { district: d.name }),
+}));
+
+/** Hindi headlines from every outlet, per division — used only to corroborate full-text reports. */
+export const CORROBORATION_SOURCES = DIVISIONS.map((div) => {
+  const names = DISTRICT_INFO.filter((d) => d.division === div.id).map((d) => d.nameHi.replace(/\s*\(.*\)/, ""));
+  const query = encodeURIComponent(`${names.join(" OR ")} when:2d`);
+  return {
+    name: `Google News (Hindi) — ${div.name} division`,
+    baseUrl: "https://news.google.com",
+    type: "NEWS_AGENCY" as const,
+    trustLevel: "TIER_3_COMMERCIAL" as const,
+    domainAllowlist: ["news.google.com", "google.com"],
+    rssUrl: `https://news.google.com/rss/search?q=${query}&hl=hi&gl=IN&ceid=IN:hi`,
+  };
+});
 
 export const PRODUCTION_SOURCES = [
   {
@@ -196,6 +228,7 @@ type CatalogSource = (typeof PRODUCTION_SOURCES)[number] & {
   targetSection?: SourceTarget;
   isActive?: boolean;
   lastFetchError?: string;
+  district?: string;
 };
 
 /**
@@ -204,13 +237,15 @@ type CatalogSource = (typeof PRODUCTION_SOURCES)[number] & {
  */
 export async function syncSources(prisma: PrismaClient, verifierId?: string) {
   const changes: string[] = [];
-  for (const s of [...PRODUCTION_SOURCES, ...HISTORY_SOURCES] as CatalogSource[]) {
+  const catalogue = [...DISTRICT_DESK_SOURCES, ...PRODUCTION_SOURCES, ...CORROBORATION_SOURCES, ...HISTORY_SOURCES];
+  for (const s of catalogue as CatalogSource[]) {
     const existing = await prisma.verifiedSource.findFirst({ where: { name: s.name } });
     const endpoint = {
       baseUrl: s.baseUrl,
       scrapePath: "scrapePath" in s ? (s.scrapePath as string) : null,
       rssUrl: "rssUrl" in s ? (s.rssUrl as string) : null,
       domainAllowlist: s.domainAllowlist,
+      district: s.district ?? null,
       isActive: s.isActive ?? true,
       ...(s.targetSection ? { targetSection: s.targetSection } : {}),
       ...(s.isActive === false ? { lastFetchError: s.lastFetchError ?? "Paused in source catalogue" } : {}),
@@ -227,6 +262,7 @@ export async function syncSources(prisma: PrismaClient, verifierId?: string) {
       existing.scrapePath !== endpoint.scrapePath ||
       existing.rssUrl !== endpoint.rssUrl ||
       existing.isActive !== endpoint.isActive ||
+      existing.district !== endpoint.district ||
       existing.domainAllowlist.join() !== endpoint.domainAllowlist.join();
     if (drift || (s.targetSection && existing.targetSection !== s.targetSection)) {
       await prisma.verifiedSource.update({

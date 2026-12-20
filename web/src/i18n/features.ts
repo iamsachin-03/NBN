@@ -148,6 +148,22 @@ const en = {
     subscribeAgain: "Subscribe again",
     cta: "Get this district's news on WhatsApp or email",
   },
+  newsroom: {
+    levels: {
+      OFFICIAL_SOURCE: "Official source",
+      EDITOR_VERIFIED: "Checked by our editor",
+      CORROBORATED: "Reported by several outlets",
+      SINGLE_SOURCE: "From one outlet",
+    },
+    levelHelp: {
+      OFFICIAL_SOURCE: "From a government release.",
+      EDITOR_VERIFIED: "A North Bihar Now editor checked this against its sources.",
+      CORROBORATED: "Two or more independent outlets reported this. We have not checked it ourselves.",
+      SINGLE_SOURCE: "A summary of one outlet's report. We have not checked it ourselves.",
+    },
+    sources: "Sources",
+    readFull: "Read the full report",
+  },
 };
 
 export type FeatureStrings = typeof en;
@@ -298,6 +314,22 @@ const hi: FeatureStrings = {
     invalidLink: "यह लिंक अमान्य है या इसकी अवधि खत्म हो गई है।",
     subscribeAgain: "फिर से सदस्यता लें",
     cta: "इस ज़िले की खबरें WhatsApp या ईमेल पर पाएँ",
+  },
+  newsroom: {
+    levels: {
+      OFFICIAL_SOURCE: "सरकारी स्रोत",
+      EDITOR_VERIFIED: "संपादक ने जाँची",
+      CORROBORATED: "कई मीडिया में प्रकाशित",
+      SINGLE_SOURCE: "एक मीडिया स्रोत",
+    },
+    levelHelp: {
+      OFFICIAL_SOURCE: "सरकारी विज्ञप्ति से।",
+      EDITOR_VERIFIED: "नॉर्थ बिहार नाउ के संपादक ने इसे स्रोतों से मिलाकर जाँचा है।",
+      CORROBORATED: "दो या अधिक स्वतंत्र मीडिया ने यह ख़बर दी है। हमने ख़ुद इसकी जाँच नहीं की है।",
+      SINGLE_SOURCE: "एक मीडिया संस्थान की रिपोर्ट का सार। हमने ख़ुद इसकी जाँच नहीं की है।",
+    },
+    sources: "स्रोत",
+    readFull: "पूरी रिपोर्ट पढ़ें",
   },
 };
 

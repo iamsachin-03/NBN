@@ -23,6 +23,7 @@ flowchart LR
 
 **Role:** Pull North Bihar news from verified RSS/HTML sources.
 
+- One full-text district desk feed per district (Prabhat Khabar RSS) plus official sources; Hindi Google News per division only corroborates
 - Filters stories by **North Bihar relevance** (districts, Mithila, Seemanchal, Kosi, etc.)
 - Tier-1 government sources bypass strict filter
 - Fetches full article HTML when RSS snippet is short
@@ -51,15 +52,19 @@ curl -X POST http://localhost:3000/api/agents/correspondent \
 
 ## 3. Review Agent
 
-**Role:** Validate and score every ingest; sign-off routing.
+**Role:** Score every ingest for confidence and route it (`reviewIngest` in `web/src/lib/agents/source-review-agent.ts`; plan in the store's `docs/automation-newsroom.md`).
 
-| Score | Tier-1 govt | Others |
-|-------|-------------|--------|
-| ≥ 0.75 | Auto-approved | Human queue |
-| 0.55–0.74 | Human queue | Human queue |
-| &lt; 0.55 | Rejected | Rejected |
+| Situation | Route | Published label |
+|-----------|-------|-----------------|
+| Tier-1 govt, score ≥ 0.75 | Auto-publish | Official source (verified) |
+| Sensitive topic (crime, death, allegations, communal, minors…) | Editor queue, always | Editor-checked (verified) once approved |
+| Correspondent report | Editor queue, always | Editor-checked |
+| Full text, another outlet also reported it, score ≥ 0.70 | Auto-publish | Corroborated (not verified) |
+| Full text from an established paper (reliability ≥ 0.75), score ≥ 0.75 | Auto-publish | Single source (not verified) |
+| Headline only (Google News) | Held — corroborates other reports, never published alone | — |
+| Spam, social media, score < 0.50 | Rejected | — |
 
-Factors: source trust, domain allowlist, North Bihar keywords, spam patterns.
+Factors: source tier, domain allowlist, publisher reliability (`web/src/lib/newsroom/publishers.ts`), corroborating outlets in the story cluster, full text, district, North Bihar relevance, spam. Queue items expire unpublished after 24 h. Reports of the same event are clustered at ingest and become citations on one story; the pipeline also merges near-identical published stories. Outlets' reporting publishes as our extractive brief plus a link; government releases and correspondent reports run in full.
 
 **Editor sign-off:** `/admin/review` → Approve publishes immediately.
 

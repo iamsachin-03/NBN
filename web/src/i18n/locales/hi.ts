@@ -320,7 +320,6 @@ export const hi: TranslationTree = {
     platformTagline: "उत्तर बिहार का डिजिटल मंच",
   },
   common: {
-    underReview: "समीक्षाधीन",
     source: "स्रोत",
     viewSource: "मूल स्रोत खोलें",
     noSourceLink: "सार्वजनिक लिंक उपलब्ध नहीं",

@@ -234,7 +234,6 @@ export type TranslationTree = {
     platformTagline: string;
   };
   common: {
-    underReview: string;
     source: string;
     viewSource: string;
     noSourceLink: string;

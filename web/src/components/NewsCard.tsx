@@ -36,7 +36,7 @@ export function NewsCard({ article, featured }: { article: NewsArticle; featured
         <SourceTooltip
           sourceName={article.sourceName}
           sourceUrl={article.sourceUrl}
-          verified={article.verified}
+          verification={article.verification}
         />
       </div>
       <h2

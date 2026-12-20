@@ -4,57 +4,83 @@ import { reviewIngest, slugify } from "@/lib/agents/source-review-agent";
 import { inferDistrict, isCorrespondentIngest, resolveArticleCategory } from "@/lib/agents/north-bihar";
 import { loadActiveRules, pickRule } from "@/lib/automation/rules";
 import { defaultArticleExpiry } from "@/lib/content-retention";
+import { buildBrief, excerptOf } from "@/lib/newsroom/brief";
+import { isVerifiedLevel, mergeCitations, verificationFor } from "@/lib/newsroom/citations";
+import { distinctPublishers } from "@/lib/newsroom/publishers";
 import type { Prisma, ReviewDecision } from "@prisma/client";
+
+/** Unreviewed items stop waiting after this; the safe default is not publishing. */
+export const REVIEW_WINDOW_HOURS = 24;
+const REVIEW_BATCH = 200;
+
+async function corroboratorsOf(ingestId: string, publisher: string | null): Promise<number> {
+  const members = await prisma.scrapedIngest.findMany({ where: { clusterLeadId: ingestId }, select: { publisher: true } });
+  const own = distinctPublishers([publisher])[0];
+  return distinctPublishers(members.map((m) => m.publisher)).filter((p) => p !== own).length;
+}
 
 export async function processReviewQueue(): Promise<{
   processed: number;
   autoApproved: number;
   needsHuman: number;
+  held: number;
   rejected: number;
   ruleHits: number;
+  expired: number;
 }> {
+  const expired = await expireStaleReviews();
   const pending = await prisma.scrapedIngest.findMany({
     where: { status: "RAW" },
     include: { source: true },
-    take: 50,
+    take: REVIEW_BATCH,
     orderBy: { scrapedAt: "asc" },
   });
 
   let autoApproved = 0;
   let needsHuman = 0;
+  let held = 0;
   let rejected = 0;
   let ruleHits = 0;
   const rules = await loadActiveRules();
 
   for (const ingest of pending) {
-    const result = reviewIngest(ingest.source, ingest);
     const text = `${ingest.rawTitle} ${ingest.rawBody}`;
     const fromCorrespondent = isCorrespondentIngest(ingest.rawUrl, ingest.source.name);
     const draft = fromCorrespondent
       ? await prisma.correspondentDraft.findFirst({ where: { ingestId: ingest.id }, select: { district: true, category: true } })
       : null;
-    const district = draft?.district ?? inferDistrict(text);
+    const district = draft?.district ?? ingest.district ?? inferDistrict(text);
     const category =
       draft?.category ?? resolveArticleCategory(text, ingest.source.type, ingest.source.targetSection);
-
-    const rule = pickRule(rules, {
+    const result = reviewIngest(ingest.source, ingest, {
+      publisher: ingest.publisher,
+      corroborators: await corroboratorsOf(ingest.id, ingest.publisher),
+      hasFullText: ingest.titleKey == null ? undefined : ingest.hasFullText,
       district,
-      category,
-      score: result.score,
-      sourceTrust: ingest.source.trustLevel,
-      sourceKind: fromCorrespondent ? "correspondent" : "agent",
     });
+
+    const rule =
+      result.decision === "HELD"
+        ? null
+        : pickRule(rules, {
+            district,
+            category,
+            score: result.score,
+            sourceTrust: ingest.source.trustLevel,
+            sourceKind: fromCorrespondent ? "correspondent" : "agent",
+          });
     if (rule) {
       ruleHits++;
       const ruled = rule.action === "AUTO_PUBLISH" ? "AUTO_APPROVED" : rule.action === "QUEUE" ? "NEEDS_HUMAN" : "REJECTED";
-      // Correspondent reports always need an editor, whatever the rule says.
-      result.decision = fromCorrespondent && ruled === "AUTO_APPROVED" ? "NEEDS_HUMAN" : ruled;
+      // Correspondent reports and sensitive stories always need an editor, whatever the rule says.
+      const protectedItem = fromCorrespondent || (result.sensitive.length > 0 && ingest.source.trustLevel !== "TIER_1_GOV");
+      result.decision = protectedItem && ruled === "AUTO_APPROVED" ? "NEEDS_HUMAN" : ruled;
+      if (result.decision === "NEEDS_HUMAN" && !result.holdReason) result.holdReason = `Rule "${rule.name}"`;
       result.notes.push(`Rule "${rule.name}" → ${result.decision}`);
     }
 
     let decision: ReviewDecision;
-    let status: "PENDING_REVIEW" | "APPROVED" | "REJECTED";
-
+    let status: "PENDING_REVIEW" | "APPROVED" | "REJECTED" | "HELD";
     switch (result.decision) {
       case "AUTO_APPROVED":
         decision = "AUTO_APPROVED";
@@ -66,21 +92,36 @@ export async function processReviewQueue(): Promise<{
         status = "PENDING_REVIEW";
         needsHuman++;
         break;
-      default:
+      case "HELD":
+        decision = "PENDING";
+        status = "HELD";
+        held++;
+        break;
+      case "REJECTED":
         decision = "REJECTED";
         status = "REJECTED";
         rejected++;
+        break;
+      default: {
+        const unhandled: never = result.decision;
+        throw new Error(`Unknown decision ${unhandled}`);
+      }
     }
 
+    const now = new Date();
     await prisma.$transaction([
       prisma.contentReview.create({
         data: {
           ingestId: ingest.id,
           agentScore: result.score,
           agentNotes: result.notes.join("\n"),
+          factors: result.factors as Prisma.InputJsonValue,
+          holdReason: result.holdReason,
+          priority: result.priority,
           decision,
           ruleId: rule?.id,
-          reviewedAt: decision !== "NEEDS_HUMAN" ? new Date() : null,
+          reviewedAt: decision === "AUTO_APPROVED" || decision === "REJECTED" ? now : null,
+          expiresAt: decision === "NEEDS_HUMAN" ? new Date(now.getTime() + REVIEW_WINDOW_HOURS * 3_600_000) : null,
         },
       }),
       prisma.scrapedIngest.update({
@@ -88,18 +129,30 @@ export async function processReviewQueue(): Promise<{
         data: { status, district, category },
       }),
       ...(rule
-        ? [prisma.automationRule.update({ where: { id: rule.id }, data: { hits: { increment: 1 }, lastHitAt: new Date() } })]
+        ? [prisma.automationRule.update({ where: { id: rule.id }, data: { hits: { increment: 1 }, lastHitAt: now } })]
         : []),
     ]);
   }
 
-  return {
-    processed: pending.length,
-    autoApproved,
-    needsHuman,
-    rejected,
-    ruleHits,
-  };
+  return { processed: pending.length, autoApproved, needsHuman, held, rejected, ruleHits, expired };
+}
+
+/** Queue items nobody reviewed in time are retired unpublished, so the desk never inherits a backlog. */
+export async function expireStaleReviews(now = new Date()): Promise<number> {
+  const stale = await prisma.contentReview.findMany({
+    where: { decision: "NEEDS_HUMAN", expiresAt: { lte: now }, ingest: { status: "PENDING_REVIEW" } },
+    select: { ingestId: true },
+  });
+  if (stale.length === 0) return 0;
+  const ids = stale.map((r) => r.ingestId);
+  await prisma.$transaction([
+    prisma.scrapedIngest.updateMany({ where: { id: { in: ids } }, data: { status: "EXPIRED" } }),
+    prisma.contentReview.updateMany({
+      where: { ingestId: { in: ids } },
+      data: { rejectReason: "Not reviewed in time", reviewedAt: now, claimedById: null, claimedAt: null },
+    }),
+  ]);
+  return ids.length;
 }
 
 const PUBLISH_BATCH = 25;
@@ -165,17 +218,41 @@ async function publishIngest(ingest: ApprovedIngest): Promise<boolean> {
       ingest.source.targetSection
     );
 
+  const members = await prisma.scrapedIngest.findMany({
+    where: { clusterLeadId: ingest.id },
+    select: { id: true, publisher: true, rawUrl: true, rawTitle: true },
+    orderBy: { scrapedAt: "asc" },
+  });
+  const ownPublisher = ingest.publisher ?? ingest.source.name;
+  const citations = mergeCitations(
+    [{ publisher: ownPublisher, url: ingest.rawUrl, title: ingest.rawTitle }],
+    members.map((m) => ({ publisher: m.publisher ?? ownPublisher, url: m.rawUrl, title: m.rawTitle }))
+  );
+  const official = ingest.source.trustLevel === "TIER_1_GOV";
+  const verification = verificationFor(
+    ingest.review?.decision === "MANUAL_APPROVED" ? "EDITOR_VERIFIED" : official ? "OFFICIAL_SOURCE" : "SINGLE_SOURCE",
+    citations
+  );
+
+  // Official releases and our own correspondents run in full; outlets' reporting runs as our brief plus a link.
+  const ownText = official || Boolean(draft);
+  const brief = buildBrief(ingest.rawTitle, ingest.rawBody);
+  const body = ownText ? ingest.rawBody : brief;
+  const excerpt = excerptOf(ownText ? ingest.rawBody : brief, ingest.rawBody || ingest.rawTitle);
+
   const article = await prisma.$transaction(async (tx) => {
     const a = await tx.article.create({
       data: {
         slug,
         title: ingest.rawTitle,
         titleHindi: draft?.titleHindi,
-        excerpt: ingest.rawBody.slice(0, 280),
-        body: ingest.rawBody,
+        excerpt,
+        body,
         district,
         category,
-        verified: true,
+        verification,
+        verified: isVerifiedLevel(verification),
+        citations: citations as Prisma.InputJsonValue,
         published: true,
         publishedAt: new Date(),
         sourceUrl: ingest.rawUrl,
@@ -202,6 +279,7 @@ async function publishIngest(ingest: ApprovedIngest): Promise<boolean> {
           district: a.district,
           category: a.category,
           sourceId: ingest.sourceId,
+          verification,
         },
         changeNote: "Initial publish from scraper agent",
       },
@@ -211,6 +289,9 @@ async function publishIngest(ingest: ApprovedIngest): Promise<boolean> {
       where: { id: ingest.id },
       data: { status: "PUBLISHED", articleId: a.id },
     });
+    if (members.length) {
+      await tx.scrapedIngest.updateMany({ where: { id: { in: members.map((m) => m.id) } }, data: { articleId: a.id } });
+    }
 
     if (draft) {
       await tx.correspondentDraft.update({

@@ -1,20 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { VerificationLevel } from "@prisma/client";
 import { useLocale } from "@/contexts/LocaleContext";
 
 export function SourceTooltip({
   sourceName,
   sourceUrl,
-  verified,
+  verification,
   dark,
 }: {
   sourceName: string;
   sourceUrl?: string;
-  verified?: boolean;
+  verification?: VerificationLevel;
   dark?: boolean;
 }) {
-  const { t } = useLocale();
+  const { t, f } = useLocale();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -67,9 +68,9 @@ export function SourceTooltip({
           }`}
           role="tooltip"
         >
-          {!verified && (
-            <p className="mb-1.5 text-amber-600 dark:text-amber-400">
-              {t.common.underReview}
+          {verification && (
+            <p className={`mb-1.5 ${verification === "OFFICIAL_SOURCE" || verification === "EDITOR_VERIFIED" ? "text-emerald-700 dark:text-emerald-400" : "text-amber-700 dark:text-amber-400"}`}>
+              <span className="font-semibold">{f.newsroom.levels[verification]}</span> — {f.newsroom.levelHelp[verification]}
             </p>
           )}
           <p className="font-medium">{sourceName}</p>
