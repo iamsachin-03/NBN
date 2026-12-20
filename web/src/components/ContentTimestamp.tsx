@@ -28,15 +28,9 @@ export function ContentTimestamp({
     <div className={`flex flex-wrap gap-x-2 gap-y-0.5 text-xs ${textClass} ${className}`}>
       <span>
         <span className={labelClass}>{t.freshness.publishedLabel}</span>{" "}
-        <time dateTime={publishedAt}>
+        <time dateTime={publishedAt} title={formatAbsoluteDateTime(publishedAt, locale)}>
           {formatRelativeTime(publishedAt, locale)}
         </time>
-        {!light && (
-          <span className="hidden sm:inline text-stone-400">
-            {" "}
-            ({formatAbsoluteDateTime(publishedAt, locale)})
-          </span>
-        )}
       </span>
       {updated && updatedAt && (
         <span>

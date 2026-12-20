@@ -31,7 +31,7 @@ export function Header() {
                 <MithilaLogo size={40} />
               </div>
               <div className="min-w-0">
-                <div className="truncate text-sm font-bold tracking-wide text-gray-900 dark:text-stone-100">
+                <div className="truncate font-display text-base font-extrabold leading-tight text-ink sm:text-lg">
                   {t.header.brand}
                 </div>
                 <div className="hidden truncate text-xs font-medium text-mithila-earth dark:text-amber-200/80 sm:block">

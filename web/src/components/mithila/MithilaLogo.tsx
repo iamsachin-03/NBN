@@ -1,4 +1,4 @@
-/** Madhubani logo — bold black outlines, sun, peacock, fish */
+/** Brand mark — a sun over a fish on the region's pigment, drawn to stay legible at 24 px */
 export function MithilaLogo({
   size = 40,
   className = "",
@@ -14,54 +14,20 @@ export function MithilaLogo({
       className={className}
       aria-hidden
     >
-      <rect
-        x="2"
-        y="2"
-        width="44"
-        height="44"
-        fill="#FDF6E3"
-        stroke="#141414"
-        strokeWidth="2"
-      />
-      <rect
-        x="6"
-        y="6"
-        width="36"
-        height="36"
-        fill="none"
-        stroke="#141414"
-        strokeWidth="1.5"
-      />
-      <rect x="9" y="9" width="30" height="30" fill="#EA580C" stroke="#141414" strokeWidth="1.5" />
-      <circle cx="24" cy="18" r="5" fill="#E8A317" stroke="#141414" strokeWidth="1.2" />
+      <rect x="1" y="1" width="46" height="46" rx="11" fill="rgb(var(--brand-rgb))" />
+      <circle cx="24" cy="17" r="6" fill="var(--haldi)" />
       <path
-        d="M24 10v3M24 27v3M16 18h3M33 18h3M18.5 12.5l2 2M31.5 12.5l-2 2"
-        stroke="#141414"
-        strokeWidth="1"
+        d="M24 6.5v2.5M24 25v2.5M13.5 17h2.5M32 17h2.5M16.6 9.6l1.8 1.8M31.4 9.6l-1.8 1.8"
+        stroke="var(--haldi)"
+        strokeWidth="1.8"
         strokeLinecap="round"
       />
       <path
-        d="M14 34 Q20 28 24 30 T34 34"
-        fill="none"
-        stroke="#2D6A4F"
-        strokeWidth="2"
-        strokeLinecap="round"
+        d="M11 34.5c4.5-4.6 12.5-4.6 18 0-5.5 4.6-13.5 4.6-18 0Z"
+        fill="#fbf8f3"
       />
-      <ellipse cx="24" cy="36" rx="7" ry="3.5" fill="#1E4A7A" stroke="#141414" strokeWidth="1" />
-      <path d="M31 36 L36 33 L36 39 Z" fill="#1E4A7A" stroke="#141414" strokeWidth="0.8" />
-      <text
-        x="24"
-        y="22"
-        textAnchor="middle"
-        fill="white"
-        fontSize="7"
-        fontWeight="bold"
-        fontFamily="system-ui, sans-serif"
-        stroke="#141414"
-        strokeWidth="0.3"
-      >
-        NBN
-      </text>
+      <path d="M29 34.5l7.5-4.5v9Z" fill="#fbf8f3" />
+      <circle cx="16" cy="33.6" r="1.2" fill="rgb(var(--brand-rgb))" />
     </svg>
   );
 }

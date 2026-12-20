@@ -1,13 +1,19 @@
 import type { Prisma } from "@prisma/client";
 import { ART_FORMS, CULTURE_ZONES } from "@/data/culture-atlas";
 import { isDatabaseReady, prisma } from "@/lib/db/prisma";
-import { DISTRICT_INFO, districtHref } from "@/lib/geo";
+import { translateCategory } from "@/i18n";
+import { DISTRICT_INFO, districtHref, districtLabel } from "@/lib/geo";
 import { GOVERNMENT_SERVICE_CATEGORIES } from "@/lib/government-services";
 import { articleSearchWhere, everyTokenIn, isSearchable, matchesAllTokens, searchTokens } from "@/lib/search/query";
-import { SEARCH_GROUPS, type SearchGroup, type SearchHit, type SearchResults } from "@/lib/search/types";
+import { isUsefulExcerpt } from "@/lib/i18n-content";
+import { SEARCH_GROUPS, type Bilingual, type SearchGroup, type SearchHit, type SearchResults } from "@/lib/search/types";
 
 const NEWS_LIMIT = 30;
 const OTHER_LIMIT = 8;
+
+function placeMeta(district: string, label: string, hiLabel = label): Bilingual {
+  return { en: `${district} · ${label}`, hi: `${districtLabel(district, true)} · ${hiLabel}` };
+}
 
 function emptyGroups(): Record<SearchGroup, SearchHit[]> {
   return { districts: [], news: [], services: [], culture: [], jobs: [], videos: [] };
@@ -21,7 +27,7 @@ function staticHits(tokens: string[]) {
     title: { en: d.name, hi: d.nameHi },
     snippet: { en: d.known, hi: d.knownHi },
     href: districtHref(d),
-    meta: d.hq !== d.name ? d.hq : undefined,
+    meta: d.hq !== d.name ? { en: d.hq } : undefined,
   }));
 
   const services: SearchHit[] = GOVERNMENT_SERVICE_CATEGORIES.flatMap((c) =>
@@ -33,7 +39,7 @@ function staticHits(tokens: string[]) {
         snippet: { en: l.description, hi: l.descriptionHindi },
         href: l.url,
         external: true,
-        meta: `${c.emoji} ${c.title}`,
+        meta: { en: `${c.emoji} ${c.title}`, hi: `${c.emoji} ${c.titleHindi}` },
       })),
   );
 
@@ -93,9 +99,12 @@ async function databaseHits(tokens: string[], hiddenCategories: string[]) {
     news: articles.slice(0, NEWS_LIMIT).map((a) => ({
       id: `news-${a.slug}`,
       title: { en: a.title, hi: a.titleHindi ?? undefined },
-      snippet: { en: a.excerpt, hi: a.excerptHindi ?? undefined },
+      snippet: {
+        en: isUsefulExcerpt(a.excerpt, a.title) ? a.excerpt : "",
+        hi: a.titleHindi && isUsefulExcerpt(a.excerptHindi, a.titleHindi) ? (a.excerptHindi ?? undefined) : undefined,
+      },
       href: `/news/${a.slug}`,
-      meta: `${a.district} · ${a.category}`,
+      meta: placeMeta(a.district, a.category, translateCategory("hi", a.category)),
       date: a.publishedAt?.toISOString(),
     })),
     jobs: jobs.map((j) => ({
@@ -103,7 +112,7 @@ async function databaseHits(tokens: string[], hiddenCategories: string[]) {
       title: { en: j.title },
       snippet: { en: [j.employer, j.salary].filter(Boolean).join(" · ") },
       href: "/jobs",
-      meta: `${j.district} · ${j.type}`,
+      meta: placeMeta(j.district, j.type),
       date: j.createdAt.toISOString(),
     })),
     videos: videos.map((v) => ({
@@ -111,7 +120,7 @@ async function databaseHits(tokens: string[], hiddenCategories: string[]) {
       title: { en: v.title, hi: v.titleHindi ?? undefined },
       snippet: { en: v.description, hi: v.descriptionHindi ?? undefined },
       href: `/videos/${v.slug}`,
-      meta: `${v.district} · ${v.category}`,
+      meta: placeMeta(v.district, v.category, translateCategory("hi", v.category)),
       date: v.publishedAt.toISOString(),
     })),
   };

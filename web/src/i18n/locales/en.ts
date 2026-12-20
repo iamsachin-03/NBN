@@ -3,7 +3,7 @@ import { enPages } from "../page-content/en";
 
 export const en: TranslationTree = {
   header: {
-    brand: "NORTH BIHAR NOW — northbiharnow.in",
+    brand: "North Bihar Now",
     tagline: "North Bihar's platform — news, jobs, bazaar & culture",
     login: "Login",
     logout: "Logout",
@@ -317,6 +317,18 @@ export const en: TranslationTree = {
     termsPrefix: "By continuing you agree to our",
     termsAnd: "and",
     platformTagline: "North Bihar's digital platform",
+    name: "Name",
+    email: "Email",
+    password: "Password",
+    passwordHint: "Your password",
+    passwordNewHint: "At least 8 characters",
+    whatsappOptIn: "Send me a WhatsApp welcome/update message at the number below. I can opt out later.",
+    emailLogin: "Sign in with email",
+    emailSignup: "Create account with email",
+    otpPlaceholder: "6-digit code",
+    wrongPassword: "Incorrect email or password",
+    wrongOtp: "Invalid OTP",
+    genericError: "Something went wrong. Please try again.",
   },
   common: {
     source: "Source",
@@ -331,6 +343,7 @@ export const en: TranslationTree = {
     contactSeller: "Contact seller",
     listFree: "List your product free",
     postListing: "Post a Listing",
+    backToNews: "← All news",
   },
   freshness: {
     live: "Live",

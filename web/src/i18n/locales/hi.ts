@@ -3,7 +3,7 @@ import { hiPages } from "../page-content/hi";
 
 export const hi: TranslationTree = {
   header: {
-    brand: "नॉर्थ बिहार नाउ — northbiharnow.in",
+    brand: "नॉर्थ बिहार नाउ",
     tagline: "उत्तर बिहार का मंच — खबर, नौकरी, बाज़ार, संस्कृति और सेवा",
     login: "लॉगिन",
     logout: "लॉगआउट",
@@ -317,6 +317,18 @@ export const hi: TranslationTree = {
     termsPrefix: "जारी रखने पर आप हमारी",
     termsAnd: "और",
     platformTagline: "उत्तर बिहार का डिजिटल मंच",
+    name: "नाम",
+    email: "ईमेल",
+    password: "पासवर्ड",
+    passwordHint: "आपका पासवर्ड",
+    passwordNewHint: "कम से कम 8 अक्षर",
+    whatsappOptIn: "नीचे दिए नंबर पर WhatsApp पर स्वागत/अपडेट संदेश भेजें। मैं बाद में बंद कर सकता/सकती हूँ।",
+    emailLogin: "ईमेल से लॉगिन",
+    emailSignup: "ईमेल से खाता बनाएं",
+    otpPlaceholder: "6 अंकों का कोड",
+    wrongPassword: "ईमेल या पासवर्ड गलत है",
+    wrongOtp: "OTP गलत है",
+    genericError: "कुछ गड़बड़ हुई, फिर कोशिश करें",
   },
   common: {
     source: "स्रोत",
@@ -331,6 +343,7 @@ export const hi: TranslationTree = {
     contactSeller: "विक्रेता से संपर्क",
     listFree: "मुफ़्त में सूची दें",
     postListing: "सूची पोस्ट करें",
+    backToNews: "← सभी खबरें",
   },
   freshness: {
     live: "लाइव",

@@ -22,8 +22,8 @@ export function useNavGroups() {
     key: "explore",
     label: f.regions.nav,
     items: [
-      { href: "/regions", label: `🗺️ ${f.regions.nav}`, active: isActive("/regions") },
-      { href: "/kids", label: `🧒 ${f.kids.nav}`, active: isActive("/kids") },
+      { href: "/regions", label: f.regions.nav, active: isActive("/regions") },
+      { href: "/kids", label: f.kids.nav, active: isActive("/kids") },
     ],
   };
   return [
@@ -36,22 +36,17 @@ export function useNavGroups() {
   ];
 }
 
-/** One scrollable row; group labels are dropped in favour of separators to keep the bar to a single line. */
+/** One scrollable row; group labels are dropped in favour of separators to keep the bar to a single line. Regions and kids sit after the news group. */
 export function MainNav() {
-  const groups = useNavGroups();
-  const [explore, ...rest] = groups;
+  const [explore, first, ...rest] = useNavGroups();
+  const ordered = [first, explore, ...rest].filter(Boolean);
 
   return (
     <nav className="madhubani-header__nav hide-for-elder" aria-label="Main navigation">
       <div className="site-container header-nav-scroll flex items-center gap-1 overflow-x-auto py-1.5">
-        {explore.items.map((item) => (
-          <Link key={item.href} href={item.href} aria-current={item.active ? "page" : undefined} className={`header-pill ${item.active ? "is-active" : ""}`}>
-            {item.label}
-          </Link>
-        ))}
-        {rest.map((g) => (
+        {ordered.map((g, i) => (
           <div key={g.key} className="flex shrink-0 items-center">
-            <span className="mx-1.5 h-4 w-px bg-stone-300 dark:bg-stone-600" aria-hidden />
+            {i > 0 && <span className="mx-1.5 h-4 w-px bg-stone-300 dark:bg-stone-600" aria-hidden />}
             <ul className="flex">
               {g.items.map((item) => (
                 <li key={item.href}>

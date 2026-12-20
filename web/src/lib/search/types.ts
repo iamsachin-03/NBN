@@ -10,7 +10,7 @@ export type SearchHit = {
   href: string;
   external?: boolean;
   /** District, category or date shown under the title. */
-  meta?: string;
+  meta?: Bilingual;
   date?: string;
 };
 

@@ -39,7 +39,7 @@ function HitRow({ hit, locale, externalLabel }: { hit: SearchHit; locale: "hi" |
       {showSnippet && <span className="mt-1 line-clamp-2 block text-sm text-stone-600 dark:text-stone-400">{snippet}</span>}
       {(hit.meta || hit.date) && (
         <span className="mt-1 block text-xs text-stone-500">
-          {[hit.meta, hit.date && formatRelativeTime(hit.date, locale)].filter(Boolean).join(" · ")}
+          {[pick(hit.meta, locale), hit.date && formatRelativeTime(hit.date, locale)].filter(Boolean).join(" · ")}
         </span>
       )}
     </>

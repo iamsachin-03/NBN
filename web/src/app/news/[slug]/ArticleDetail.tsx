@@ -7,7 +7,9 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { useExperience } from "@/contexts/ExperienceContext";
 import {
   localizedArticleTitle,
+  localizedByline,
   localizedCategory,
+  localizedDistrict,
 } from "@/lib/i18n-content";
 import { ContentFreshnessBadge } from "@/components/ContentFreshnessBadge";
 import { ContentTimestamp } from "@/components/ContentTimestamp";
@@ -23,7 +25,7 @@ export function ArticleDetail({
   article: NewsArticle;
   body: string;
 }) {
-  const { locale } = useLocale();
+  const { locale, t } = useLocale();
   const { audience } = useExperience();
   const title = localizedArticleTitle(article, locale);
   const category = localizedCategory(article.category, locale);
@@ -37,7 +39,7 @@ export function ArticleDetail({
         href="/news"
         className="inline-flex text-sm font-semibold text-brand hover:underline"
       >
-        ← Back to news
+        {t.common.backToNews}
       </Link>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -48,7 +50,7 @@ export function ArticleDetail({
         <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand">
           {category}
         </span>
-        <span className="text-xs font-medium text-ink-muted">{article.district}</span>
+        <span className="text-xs font-medium text-ink-muted">{localizedDistrict(article.district, locale)}</span>
         <VerificationBadge level={level} />
         <SourceTooltip
           sourceName={article.sourceName}
@@ -62,7 +64,7 @@ export function ArticleDetail({
       </h1>
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-hairline pb-4 text-sm text-ink-muted">
-        <span className="font-semibold text-ink">{article.correspondent}</span>
+        <span className="font-semibold text-ink">{localizedByline(article.correspondent, locale)}</span>
         <span aria-hidden>·</span>
         <ContentTimestamp
           publishedAt={article.publishedAt}

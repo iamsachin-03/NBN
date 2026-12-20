@@ -231,6 +231,18 @@ export type TranslationTree = {
     termsPrefix: string;
     termsAnd: string;
     platformTagline: string;
+    name: string;
+    email: string;
+    password: string;
+    passwordHint: string;
+    passwordNewHint: string;
+    whatsappOptIn: string;
+    emailLogin: string;
+    emailSignup: string;
+    otpPlaceholder: string;
+    wrongPassword: string;
+    wrongOtp: string;
+    genericError: string;
   };
   common: {
     source: string;
@@ -245,6 +257,7 @@ export type TranslationTree = {
     contactSeller: string;
     listFree: string;
     postListing: string;
+    backToNews: string;
   };
   freshness: {
     live: string;
