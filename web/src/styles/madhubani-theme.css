@@ -398,6 +398,52 @@ html[data-contrast="high"] .region-header__coil {
   display: none;
 }
 
+/* ─── Kids page ─── */
+.kids-hero {
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--haldi) 24%, var(--surface)) 0%, var(--surface) 65%) !important;
+}
+
+.kids-hero > :not(.motif-coil-field) {
+  position: relative;
+}
+
+.kids-score {
+  border-radius: 9999px;
+  background: var(--haldi);
+  padding: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #1c1814;
+}
+
+.kids-option {
+  min-height: 3.25rem;
+  border-radius: 16px;
+  border: 2px solid var(--hairline-strong);
+  background: var(--surface-2);
+  padding: 0.75rem 1rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--ink);
+  transition: transform 150ms var(--ease-out), border-color 150ms var(--ease-out);
+}
+
+.kids-option:hover {
+  border-color: rgb(var(--brand-rgb));
+  transform: translateY(-2px);
+}
+
+.kids-option.is-correct {
+  border-color: rgb(var(--leaf-rgb));
+  background: rgb(var(--leaf-rgb) / 0.16);
+}
+
+.kids-option.is-wrong {
+  border-color: #b91c1c;
+  background: rgb(185 28 28 / 0.12);
+}
+
 /* ─── Story reading column ─── */
 .story-body {
   font-size: 1.125rem;
@@ -674,11 +720,14 @@ html.dark .museum-gallery-pill {
 
 @media (prefers-reduced-motion: reduce) {
   .card-lift,
+  .kids-option,
   .museum-exhibit-card,
   .madhubani-section-title::after {
     transition: none;
   }
   .card-lift:hover,
+  .card-lift:focus-within,
+  .kids-option:hover,
   .museum-exhibit-card:hover {
     transform: none;
   }
