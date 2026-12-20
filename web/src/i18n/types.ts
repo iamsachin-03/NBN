@@ -193,13 +193,10 @@ export type TranslationTree = {
     viewAllListings: string;
   };
   sidebar: {
-    sponsored: string;
-    graminBank: string;
-    kisanCard: string;
-    applyNow: string;
     weather: string;
     poll: string;
     votes: string;
+    noVotes: string;
     latestJobs: string;
     verified: string;
   };

@@ -10,6 +10,7 @@ import {
   localizedByline,
   localizedCategory,
   localizedDistrict,
+  stripFeedSlug,
 } from "@/lib/i18n-content";
 import { ContentFreshnessBadge } from "@/components/ContentFreshnessBadge";
 import { ContentTimestamp } from "@/components/ContentTimestamp";
@@ -80,7 +81,7 @@ export function ArticleDetail({
       {formats && audience === "kids" && <SimpleRead kids={formats.kids} open />}
 
       <div className="story-body">
-        {body.split("\n\n").map((para, i) => (
+        {stripFeedSlug(body).split("\n\n").map((para, i) => (
           <p key={i}>{para}</p>
         ))}
       </div>

@@ -12,17 +12,14 @@ export function PageHero({
   children?: ReactNode;
 }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-orange-900 via-brand to-orange-500 p-6 text-white shadow-lg md:p-8">
-      <div
-        className="absolute inset-0 mithila-pattern opacity-30"
-        aria-hidden
-      />
+    <div className="relative overflow-hidden rounded-card bg-hero-mithila p-6 text-white md:p-8">
+      <div className="motif-coil-field text-white" aria-hidden />
       <div className="relative">
-        {hindi && (
-          <p className="text-sm font-medium text-orange-100/90">{hindi}</p>
+        {hindi && hindi !== title && (
+          <p className="text-sm font-medium text-white/80">{hindi}</p>
         )}
-        <h1 className="font-display text-3xl font-bold md:text-4xl">{title}</h1>
-        <p className="mt-2 max-w-2xl text-orange-50/90">{subtitle}</p>
+        <h1 className="font-display text-3xl font-extrabold leading-tight md:text-4xl">{title}</h1>
+        <p className="mt-2 max-w-2xl text-lg leading-relaxed text-white/85">{subtitle}</p>
         {children && <div className="mt-4">{children}</div>}
       </div>
     </div>

@@ -139,7 +139,7 @@ export function KidsPageClient({ tales, news }: { tales: CultureStory[]; news: N
         </div>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         <Quiz />
         <ColourFish />
       </div>

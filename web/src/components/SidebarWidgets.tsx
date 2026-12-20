@@ -3,32 +3,7 @@
 import { useState } from "react";
 import type { JobListing, PollOption, WeatherSnapshot } from "@/lib/types";
 import { useLocale } from "@/contexts/LocaleContext";
-import { SegmentBadge } from "./SegmentBadge";
-
-export function SponsoredAd() {
-  const { t } = useLocale();
-
-  return (
-    <aside className="madhubani-panel shadow-sm">
-      <div className="flex items-center justify-between gap-2">
-        <SegmentBadge variant="sponsored" label={t.segmentBadges.sponsored} compact />
-        <p className="text-[10px] font-medium uppercase tracking-wider text-gray-400">
-          {t.sidebar.sponsored}
-        </p>
-      </div>
-      <div className="mt-2 rounded-lg bg-gradient-to-r from-blue-600 to-blue-800 p-4 text-white">
-        <p className="text-xs font-medium opacity-90">{t.sidebar.graminBank}</p>
-        <p className="mt-1 text-sm font-bold">{t.sidebar.kisanCard}</p>
-        <button
-          type="button"
-          className="mt-3 rounded bg-white px-4 py-1.5 text-xs font-bold text-blue-800"
-        >
-          {t.sidebar.applyNow}
-        </button>
-      </div>
-    </aside>
-  );
-}
+import { districtLabel } from "@/lib/geo";
 
 export function WeatherWidget({ snapshots }: { snapshots: WeatherSnapshot[] }) {
   const { locale, t } = useLocale();
@@ -43,7 +18,7 @@ export function WeatherWidget({ snapshots }: { snapshots: WeatherSnapshot[] }) {
       <h3 className="text-sm font-bold text-gray-900 dark:text-stone-100">{t.sidebar.weather}</h3>
       <div className="mt-3 rounded-lg bg-sky-50 p-3 dark:bg-sky-950/50">
         <div className="flex items-center justify-between">
-          <span className="font-medium text-gray-800">{featured.district}</span>
+          <span className="font-medium text-gray-800">{districtLabel(featured.district, locale === "hi")}</span>
           <span className="text-2xl font-bold text-sky-700">{featured.tempC}°C</span>
         </div>
         <p className="text-xs text-gray-600">{cond(featured)}</p>
@@ -51,7 +26,7 @@ export function WeatherWidget({ snapshots }: { snapshots: WeatherSnapshot[] }) {
       <ul className="mt-2 space-y-1.5">
         {others.map((w) => (
           <li key={w.district} className="flex justify-between text-sm text-gray-600">
-            <span>{w.district}</span>
+            <span>{districtLabel(w.district, locale === "hi")}</span>
             <span className="font-medium">{w.tempC}°C</span>
           </li>
         ))}
@@ -86,6 +61,7 @@ export function LivePoll({
           label: optionsEn?.[i]?.label ?? o.label,
         }));
   const total = opts.reduce((s, o) => s + o.votes, 0);
+  const showResults = total > 0;
 
   async function vote(optionId: string) {
     if (!pollId || voted) return;
@@ -118,25 +94,33 @@ export function LivePoll({
                 type="button"
                 disabled={voted}
                 onClick={() => vote(opt.id)}
-                className="w-full text-left disabled:cursor-default"
+                className={`w-full text-left disabled:cursor-default ${
+                  showResults ? "" : "rounded-[var(--radius-control)] border border-hairline-strong px-3 py-2 text-sm transition hover:border-brand hover:bg-brand/5"
+                }`}
               >
-                <div className="flex justify-between text-xs">
-                  <span className="text-gray-700">{opt.label}</span>
-                  <span className="font-bold text-brand">{pct}%</span>
-                </div>
-                <div className="mt-1 h-1.5 rounded-full bg-gray-100 dark:bg-stone-700">
-                  <div
-                    className="h-1.5 rounded-full bg-brand"
-                    style={{ width: `${pct}%` }}
-                  />
-                </div>
+                {showResults ? (
+                  <>
+                    <div className="flex justify-between text-xs">
+                      <span className="text-ink">{opt.label}</span>
+                      <span className="font-bold text-brand">{pct}%</span>
+                    </div>
+                    <div className="mt-1 h-1.5 rounded-full bg-surface-2">
+                      <div
+                        className="h-1.5 rounded-full bg-brand"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <span className="text-ink">{opt.label}</span>
+                )}
               </button>
             </li>
           );
         })}
       </ul>
-      <p className="mt-2 text-[10px] text-gray-400">
-        {total.toLocaleString("en-IN")} {t.sidebar.votes}
+      <p className="mt-2 text-xs text-ink-muted">
+        {showResults ? `${total.toLocaleString("en-IN")} ${t.sidebar.votes}` : t.sidebar.noVotes}
       </p>
     </div>
   );
