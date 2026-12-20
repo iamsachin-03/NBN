@@ -322,28 +322,38 @@ async function publishIngest(ingest: ApprovedIngest): Promise<boolean> {
 
 const FORMAT_BACKFILL_BATCH = 100;
 
+const formatsInclude = {
+  source: { select: { name: true } },
+  ingests: { where: { status: "PUBLISHED" }, select: { rawBody: true, publisher: true }, take: 1 },
+} satisfies Prisma.ArticleInclude;
+
+async function writeFormats(a: Prisma.ArticleGetPayload<{ include: typeof formatsInclude }>): Promise<void> {
+  const lead = a.ingests[0];
+  const publisher = lead?.publisher ?? a.source?.name ?? SITE_NAME;
+  const formats = await draftFormats({
+    title: a.title,
+    sourceText: lead?.rawBody || a.body,
+    brief: a.body,
+    district: a.district,
+    category: a.category,
+    publisher: lookupPublisher(publisher).name || publisher,
+  });
+  await prisma.article.update({ where: { id: a.id }, data: { formats: formats as Prisma.InputJsonValue } });
+}
+
+/** Rebuilds one story's formats, e.g. after an editor changes its headline. */
+export async function refreshFormats(articleId: string): Promise<void> {
+  const article = await prisma.article.findUnique({ where: { id: articleId }, include: formatsInclude });
+  if (article) await writeFormats(article);
+}
+
 /** Generates reader formats for live stories published before formats existed. */
 export async function fillMissingFormats(): Promise<number> {
   const articles = await prisma.article.findMany({
     where: { published: true, formats: { equals: Prisma.DbNull } },
-    include: {
-      source: { select: { name: true } },
-      ingests: { where: { status: "PUBLISHED" }, select: { rawBody: true, publisher: true }, take: 1 },
-    },
+    include: formatsInclude,
     take: FORMAT_BACKFILL_BATCH,
   });
-  for (const a of articles) {
-    const lead = a.ingests[0];
-    const publisher = lead?.publisher ?? a.source?.name ?? SITE_NAME;
-    const formats = await draftFormats({
-      title: a.title,
-      sourceText: lead?.rawBody || a.body,
-      brief: a.body,
-      district: a.district,
-      category: a.category,
-      publisher: lookupPublisher(publisher).name || publisher,
-    });
-    await prisma.article.update({ where: { id: a.id }, data: { formats: formats as Prisma.InputJsonValue } });
-  }
+  for (const a of articles) await writeFormats(a);
   return articles.length;
 }
