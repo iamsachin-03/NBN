@@ -46,7 +46,7 @@ export function ArticleDetail({
         <SourceTooltip
           sourceName={article.sourceName}
           sourceUrl={article.sourceUrl}
-          verified={article.verified}
+          verification={article.verification}
         />
       </div>
 

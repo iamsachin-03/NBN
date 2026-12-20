@@ -30,6 +30,7 @@ model User {
   sessions             Session[]
   articles             Article[]
   reviews              ContentReview[]
+  claimedReviews       ContentReview[]       @relation("ReviewClaim")
   snapshots            DataSnapshot[]
   verifiedSources      VerifiedSource[]      @relation("SourceVerifier")
   correspondentDrafts  CorrespondentDraft[]
@@ -113,6 +114,8 @@ model VerifiedSource {
   domainAllowlist String[]
   scrapePath      String?
   rssUrl          String?
+  /// District a district-desk feed covers; stories that name no other district are filed here
+  district        String?
   isActive        Boolean          @default(true)
   lastFetchedAt   DateTime?
   lastFetchOkAt   DateTime?
@@ -137,29 +140,44 @@ enum IngestStatus {
   REJECTED
   PUBLISHED
   DUPLICATE
+  /// Headline-only or otherwise unpublishable alone; kept to corroborate other stories
+  HELD
+  /// Waited in the review queue past its deadline and was never published
+  EXPIRED
 }
 
 model ScrapedIngest {
-  id          String         @id @default(cuid())
-  sourceId    String
-  source      VerifiedSource @relation(fields: [sourceId], references: [id])
-  rawUrl      String
-  rawTitle    String
-  rawBody     String
-  rawHtmlHash String?
-  scrapedAt   DateTime       @default(now())
-  status      IngestStatus   @default(RAW)
+  id            String         @id @default(cuid())
+  sourceId      String
+  source        VerifiedSource @relation(fields: [sourceId], references: [id])
+  rawUrl        String
+  rawTitle      String
+  rawBody       String
+  rawHtmlHash   String?
+  scrapedAt     DateTime       @default(now())
+  status        IngestStatus   @default(RAW)
   /// Classified by the review agent (geo aliases) — drives district rules and queue filters
-  district    String?
-  category    String?
-  articleId   String?
-  article     Article?       @relation(fields: [articleId], references: [id])
-  review      ContentReview?
+  district      String?
+  category      String?
+  articleId     String?
+  article       Article?       @relation(fields: [articleId], references: [id])
+  review        ContentReview?
+  /// Outlet that wrote the story (Google News names it per item; otherwise the source's own masthead)
+  publisher     String?
+  /// When the outlet published it, from the feed
+  publishedAt   DateTime?
+  /// Normalised title tokens used to cluster the same event across outlets
+  titleKey      String?
+  hasFullText   Boolean        @default(false)
+  /// First ingest of the same story; set on later copies, which then corroborate the lead
+  clusterLeadId String?
 
   @@index([sourceId, scrapedAt])
   @@index([rawHtmlHash])
   @@index([status])
   @@index([district, status])
+  @@index([clusterLeadId])
+  @@index([scrapedAt])
 }
 
 enum ReviewDecision {
@@ -171,19 +189,31 @@ enum ReviewDecision {
 }
 
 model ContentReview {
-  id         String          @id @default(cuid())
-  ingestId   String          @unique
-  ingest     ScrapedIngest   @relation(fields: [ingestId], references: [id], onDelete: Cascade)
-  agentScore Float?
-  agentNotes String?
-  decision   ReviewDecision  @default(PENDING)
+  id           String          @id @default(cuid())
+  ingestId     String          @unique
+  ingest       ScrapedIngest   @relation(fields: [ingestId], references: [id], onDelete: Cascade)
+  agentScore   Float?
+  agentNotes   String?
+  decision     ReviewDecision  @default(PENDING)
   /// Automation rule that decided the outcome, if any
-  ruleId     String?
-  rule       AutomationRule? @relation(fields: [ruleId], references: [id], onDelete: SetNull)
-  reviewerId String?
-  reviewer   User?           @relation(fields: [reviewerId], references: [id])
-  reviewedAt DateTime?
-  createdAt  DateTime        @default(now())
+  ruleId       String?
+  rule         AutomationRule? @relation(fields: [ruleId], references: [id], onDelete: SetNull)
+  reviewerId   String?
+  reviewer     User?           @relation(fields: [reviewerId], references: [id])
+  reviewedAt   DateTime?
+  createdAt    DateTime        @default(now())
+  /// Confidence factors as [{ label, delta }] so editors see why the agent decided
+  factors      Json?
+  /// Why a person has to look: e.g. "Sensitive: crime"
+  holdReason   String?
+  /// Higher is reviewed first
+  priority     Int             @default(0)
+  /// Unreviewed items expire at this time instead of publishing
+  expiresAt    DateTime?
+  rejectReason String?
+  claimedById  String?
+  claimedBy    User?           @relation("ReviewClaim", fields: [claimedById], references: [id])
+  claimedAt    DateTime?
 
   @@index([decision])
 }
@@ -221,20 +251,38 @@ model CorrespondentDraft {
 
 // ─── Published content (versioned) ───────────────────────────────────────────
 
+/// What the reader is told about how a story was checked
+enum VerificationLevel {
+  /// From a government primary source
+  OFFICIAL_SOURCE
+  /// A North Bihar Now editor checked it against its sources
+  EDITOR_VERIFIED
+  /// Reported by two or more independent outlets, not independently checked
+  CORROBORATED
+  /// One outlet's reporting, summarised with a link
+  SINGLE_SOURCE
+}
+
 model Article {
-  id              String          @id @default(cuid())
-  slug            String          @unique
-  currentVersion  Int             @default(1)
+  id              String            @id @default(cuid())
+  slug            String            @unique
+  currentVersion  Int               @default(1)
   title           String
   titleHindi      String?
   excerpt         String
   excerptHindi    String?
-  body            String          @default("")
+  body            String            @default("")
   district        String
   category        String
-  verified        Boolean         @default(false)
-  breaking        Boolean         @default(false)
-  published       Boolean         @default(false)
+  /// True only for OFFICIAL_SOURCE and EDITOR_VERIFIED
+  verified        Boolean           @default(false)
+  verification    VerificationLevel @default(SINGLE_SOURCE)
+  /// Every outlet that reported the story: [{ publisher, url, title }]
+  citations       Json              @default("[]")
+  /// Generated reader formats (brief, kids, audio and video scripts); see lib/newsroom/formats
+  formats         Json?
+  breaking        Boolean           @default(false)
+  published       Boolean           @default(false)
   publishedAt     DateTime?
   /// Original reporting URL. Kept on the published story so attribution survives ingest cleanup.
   sourceUrl       String?
@@ -243,11 +291,11 @@ model Article {
   /// Live news expires from public feeds automatically; records remain available to staff.
   expiresAt       DateTime?
   sourceId        String?
-  source          VerifiedSource? @relation(fields: [sourceId], references: [id])
+  source          VerifiedSource?   @relation(fields: [sourceId], references: [id])
   correspondentId String?
-  correspondent   User?           @relation(fields: [correspondentId], references: [id])
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
+  correspondent   User?             @relation(fields: [correspondentId], references: [id])
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
 
   versions ArticleVersion[]
   ingests  ScrapedIngest[]

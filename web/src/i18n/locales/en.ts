@@ -321,7 +321,6 @@ export const en: TranslationTree = {
     platformTagline: "North Bihar's digital platform",
   },
   common: {
-    underReview: "Under review",
     source: "Source",
     viewSource: "Open original source",
     noSourceLink: "No public link available",

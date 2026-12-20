@@ -2,9 +2,12 @@ import type { Article, VerifiedSource } from "@prisma/client";
 import { NEWS_DESK, SITE_NAME } from "@/lib/brand";
 import type { NewsArticle, TopStoryCard } from "@/lib/types";
 import { CATEGORY_STORY_META } from "@/lib/constants";
+import { parseCitations } from "@/lib/newsroom/citations";
 
-type ArticleWithSource = Omit<Article, "sourceUrl" | "pinnedUntil" | "expiresAt"> &
-  Partial<Pick<Article, "sourceUrl" | "pinnedUntil" | "expiresAt">> & {
+type OptionalFields = "sourceUrl" | "pinnedUntil" | "expiresAt" | "verification" | "citations" | "formats";
+
+type ArticleWithSource = Omit<Article, OptionalFields> &
+  Partial<Pick<Article, OptionalFields>> & {
   source?: Pick<VerifiedSource, "name" | "baseUrl"> | null;
   ingests?: { rawUrl: string }[];
 };
@@ -32,6 +35,8 @@ export function mapArticleToNews(
     sourceUrl: url,
     correspondent: NEWS_DESK,
     verified: article.verified,
+    verification: article.verification ?? (article.verified ? "OFFICIAL_SOURCE" : "SINGLE_SOURCE"),
+    citations: parseCitations(article.citations),
     publishedAt: article.publishedAt?.toISOString() ?? article.createdAt.toISOString(),
     updatedAt: article.updatedAt.toISOString(),
     breaking: article.breaking,
