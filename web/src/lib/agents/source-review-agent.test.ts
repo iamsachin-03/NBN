@@ -55,6 +55,15 @@ describe("reviewIngest", () => {
     expect(result.holdReason).toMatch(/victim/);
   });
 
+  it("holds a sensitive headline-only story instead of queueing it with nothing to publish", () => {
+    const result = reviewIngest(
+      source({ trustLevel: "TIER_3_COMMERCIAL", type: "NEWS_AGENCY", domainAllowlist: ["news.google.com"] }),
+      { rawUrl: "https://news.google.com/rss/articles/x", rawTitle: "पूर्वी चंपारण में तस्कर गिरोह का नेटवर्क, पुलिस ने दो को गिरफ्तार किया", rawBody: "" },
+      { publisher: "Dainik Jagran", corroborators: 1, hasFullText: false, district: "East Champaran" },
+    );
+    expect(result.decision).toBe("HELD");
+  });
+
   it("rejects spam", () => {
     const result = reviewIngest(source({ trustLevel: "UNVERIFIED", type: "NEWS_AGENCY", domainAllowlist: [] }), {
       rawUrl: "https://spam.example/win",

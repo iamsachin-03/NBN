@@ -42,8 +42,16 @@ function isAllowedSourceUrl(url: string, domains: string[]): boolean {
   }
 }
 
-function cleanFeedText(value: string): string {
-  return cheerio.load(value).text().replace(/\s+/g, " ").trim();
+/** "Read also" teasers link other stories; left in, they leak those headlines into this story's text. */
+const FEED_BOILERPLATE = /^\s*(?:(?:ये|यह|इसे|इन्हें) भी पढ़ें|पढ़ें यह भी|also read|read also|read more)(?=[\s:-]|$)|appeared first on/iu;
+
+export function cleanFeedText(value: string): string {
+  const $ = cheerio.load(value);
+  $("p, li")
+    .filter((_, el) => FEED_BOILERPLATE.test($(el).text()))
+    .remove();
+  $("p, li, br, div, h1, h2, h3, h4").after(" ");
+  return $.root().text().replace(/\s+/g, " ").trim();
 }
 
 function parseHtml(url: string, html: string): ScrapedItem | null {
