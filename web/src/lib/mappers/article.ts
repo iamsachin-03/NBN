@@ -52,6 +52,7 @@ export function mapArticleToTopStory(article: ArticleWithSource): TopStoryCard {
 
   return {
     id: article.id,
+    slug: article.slug,
     category: article.category,
     title: article.title,
     titleHindi: article.titleHindi ?? undefined,

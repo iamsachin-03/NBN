@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { TopStoryCard } from "@/lib/types";
 import { useLocale } from "@/contexts/LocaleContext";
 import { localizedCategory } from "@/lib/i18n-content";
@@ -32,7 +33,7 @@ export function TopStoriesGrid({ stories }: { stories: TopStoryCard[] }) {
           return (
             <article
               key={s.id}
-              className={`rounded-xl border p-4 transition cursor-pointer ${COLOR_MAP[s.color]}`}
+              className={`relative rounded-xl border p-4 transition ${COLOR_MAP[s.color]}`}
             >
               <div className="flex items-center gap-2">
                 <span className="text-2xl" aria-hidden>{s.emoji}</span>
@@ -41,7 +42,13 @@ export function TopStoriesGrid({ stories }: { stories: TopStoryCard[] }) {
                 </span>
               </div>
               <h3 className="mt-2 text-sm font-semibold leading-snug text-gray-800">
-                {title}
+                {s.slug ? (
+                  <Link href={`/news/${s.slug}`} className="after:absolute after:inset-0 hover:underline">
+                    {title}
+                  </Link>
+                ) : (
+                  title
+                )}
               </h3>
             </article>
           );

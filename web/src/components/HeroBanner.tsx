@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { NewsArticle } from "@/lib/types";
 import { getArticleFreshness } from "@/lib/content-freshness";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -43,7 +44,13 @@ export function HeroBanner({ article }: { article: NewsArticle }) {
           />
         </div>
         <h1 className="mt-3 font-display text-xl font-bold leading-snug md:text-2xl lg:text-3xl">
-          {title}
+          {article.slug ? (
+            <Link href={`/news/${article.slug}`} className="text-white no-underline hover:underline">
+              {title}
+            </Link>
+          ) : (
+            title
+          )}
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-white/90 md:text-base">
           {excerpt}
