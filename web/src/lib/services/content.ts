@@ -94,7 +94,17 @@ export async function getPublishedArticles(opts?: {
   return articles;
 }
 
-export async function getArticleBySlug(slug: string) {
+/** Route params arrive percent-encoded for non-ASCII (Devanagari) slugs. */
+export function routeSlug(slug: string): string {
+  try {
+    return decodeURIComponent(slug);
+  } catch {
+    return slug;
+  }
+}
+
+export async function getArticleBySlug(rawSlug: string) {
+  const slug = routeSlug(rawSlug);
   if (await isPrototypeMode()) return getPrototypeArticleBySlug(slug);
   if (!(await isDatabaseReady())) return null;
   return prisma.article.findFirst({
@@ -381,7 +391,8 @@ export async function getPublishedVideos(opts?: {
   return rows.map(mapVideoToClip);
 }
 
-export async function getVideoBySlug(slug: string) {
+export async function getVideoBySlug(rawSlug: string) {
+  const slug = routeSlug(rawSlug);
   if (await isPrototypeMode()) {
     return getPrototypeVideosData().videos.find((v) => v.slug === slug) ?? null;
   }

@@ -1,3 +1,4 @@
+import { routeSlug } from "@/lib/services/content";
 import { describe, expect, it } from "vitest";
 import { buildBrief, excerptOf } from "@/lib/newsroom/brief";
 import { mergeCitations, verificationFor } from "@/lib/newsroom/citations";
@@ -143,5 +144,13 @@ describe("clustering guards", () => {
 
   it("strict mode still merges spelling variants of one release", () => {
     expect(isSameStory(titleKeyOf("भूमि पूजन एवं षिलान्यास, 852 करोड़ की योजना"), titleKeyOf("भूमि पूजन एवं शिलान्यास 852 करोड़ की योजना"), true)).toBe(true);
+  });
+});
+
+describe("routeSlug", () => {
+  it("decodes percent-encoded Devanagari slugs and tolerates bad input", () => {
+    expect(routeSlug(encodeURIComponent("बिरौल-में-ठंड-mxvn8cek"))).toBe("बिरौल-में-ठंड-mxvn8cek");
+    expect(routeSlug("plain-slug")).toBe("plain-slug");
+    expect(routeSlug("%E0%A4")).toBe("%E0%A4");
   });
 });
