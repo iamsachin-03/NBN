@@ -348,17 +348,19 @@ export async function getBreakingHeadlines() {
   if (await isPrototypeMode()) return getPrototypeBreaking();
 
   if (!(await isDatabaseReady())) {
-    return { headlines: [], headlinesEn: [] };
+    return { breaking: false, headlines: [], headlinesEn: [] };
   }
   const articles = await getPublishedArticles({ breaking: true, limit: 5 });
   if (articles.length === 0) {
     const latest = await getPublishedArticles({ limit: 5 });
     return {
+      breaking: false,
       headlines: latest.map((a) => a.titleHindi ?? a.title),
       headlinesEn: latest.map((a) => a.title),
     };
   }
   return {
+    breaking: true,
     headlines: articles.map((a) => a.titleHindi ?? a.title),
     headlinesEn: articles.map((a) => a.title),
   };

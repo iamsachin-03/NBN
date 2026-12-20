@@ -113,6 +113,7 @@ export type TranslationTree = {
     ads: string;
     sponsored: string;
     breaking: string;
+    latest: string;
     verifiedListing: string;
     localSeller: string;
   };
@@ -139,8 +140,6 @@ export type TranslationTree = {
     fullTitle: string;
     fullSubtitle: string;
     empty: string;
-    sampleNote: string;
-    publishHint: string;
     watch: string;
     shortBadge: string;
     backToVideos: string;
@@ -284,5 +283,6 @@ export type TranslationTree = {
     neverFetched: string;
     openSite: string;
   };
+  notFound: { kicker: string; title: string; body: string; home: string; news: string; search: string };
   pages: PageContentTree & { lastUpdatedLabel: string };
 };

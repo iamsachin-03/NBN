@@ -155,5 +155,5 @@ export function getPrototypeAdTiers() {
 }
 
 export function getPrototypeBreaking() {
-  return { headlines: breakingHeadlines, headlinesEn: breakingHeadlinesEn };
+  return { breaking: true, headlines: breakingHeadlines, headlinesEn: breakingHeadlinesEn };
 }

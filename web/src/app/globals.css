@@ -545,7 +545,7 @@ html.dark.mithila-theme header {
     border-radius: var(--radius-control);
     border-color: rgb(var(--brand-rgb) / 0.45);
     color: rgb(var(--brand-ink-rgb));
-    @apply inline-flex items-center justify-center gap-1.5 border py-2 text-sm font-semibold transition hover:bg-brand-light;
+    @apply inline-flex items-center justify-center gap-1.5 border px-4 py-2 text-sm font-semibold transition hover:bg-brand-light;
   }
 
   .link-brand {
