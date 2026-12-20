@@ -13,7 +13,7 @@ export function HistoryNews({ articles }: { articles: NewsArticle[] }) {
   return (
     <section className="space-y-4">
       <h2 className="font-display text-2xl font-bold">📰 {pick(UI.liveNews)}</h2>
-      <ContentFeedMeta variant="history" />
+      <ContentFeedMeta />
       {articles.length > 0 ? (
         <ul className="space-y-4">
           {articles.map((article) => (

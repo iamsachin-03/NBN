@@ -344,16 +344,10 @@ export const en: TranslationTree = {
     publishedLabel: "Published",
     updatedLabel: "Updated",
     postedLabel: "Listed",
-    feedTitleHome: "Live news feed",
-    feedTitleNews: "News freshness",
-    feedTitleHistory: "Live history pulls",
     sampleMode: "Sample content",
     latestStory: "Latest story",
     storiesLive: "stories live",
-    lastRefresh: "Feed refreshed",
     noLiveStories: "No live stories yet — run agents or approve the review queue.",
-    legend:
-      "Live = within 2 hours · New = today · Older/archive = verify before sharing.",
     staticLabel: "Directory listing:",
     staticJobs:
       "Job posts are curated listings — always confirm deadlines on official notices.",

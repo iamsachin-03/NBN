@@ -12,10 +12,9 @@ import {
 import { ContentFreshnessBadge } from "./ContentFreshnessBadge";
 import { ContentTimestamp } from "./ContentTimestamp";
 import { SourceTooltip } from "./SourceTooltip";
-import { SegmentBadge } from "./SegmentBadge";
 
 export function HeroBanner({ article }: { article: NewsArticle }) {
-  const { locale, t } = useLocale();
+  const { locale } = useLocale();
   const title = localizedArticleTitle(article, locale);
   const excerpt = localizedArticleExcerpt(article, locale);
   const category = localizedCategory(article.category, locale);
@@ -23,12 +22,12 @@ export function HeroBanner({ article }: { article: NewsArticle }) {
 
   return (
     <article
-      className="relative overflow-hidden rounded-xl bg-hero-mithila p-6 text-white shadow-brand md:p-8"
+      className="relative flex h-full min-h-[20rem] flex-col justify-end overflow-hidden rounded-xl bg-hero-mithila p-6 text-white md:p-9"
     >
-      <div className="absolute inset-0 mithila-pattern opacity-25" aria-hidden />
+      <div className="motif-coil-field text-white" aria-hidden />
+      <span className="motif-kachni absolute inset-x-0 top-0 text-white/25" aria-hidden />
       <div className="relative">
         <div className="flex flex-wrap items-center gap-2">
-          <SegmentBadge variant="news" label={t.segmentBadges.news} compact />
           <ContentFreshnessBadge
             tier={freshness}
             breaking={article.breaking}
@@ -43,7 +42,7 @@ export function HeroBanner({ article }: { article: NewsArticle }) {
             dark
           />
         </div>
-        <h1 className="mt-3 font-display text-xl font-bold leading-snug md:text-2xl lg:text-3xl">
+        <h1 className="mt-4 font-display text-[1.75rem] font-bold leading-tight md:text-4xl lg:text-[2.6rem]">
           {article.slug ? (
             <Link href={`/news/${article.slug}`} className="text-white no-underline hover:underline">
               {title}
@@ -52,7 +51,7 @@ export function HeroBanner({ article }: { article: NewsArticle }) {
             title
           )}
         </h1>
-        <p className="mt-3 text-sm leading-relaxed text-white/90 md:text-base">
+        <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/90 md:text-lg">
           {excerpt}
         </p>
         <div className="mt-4 space-y-1">

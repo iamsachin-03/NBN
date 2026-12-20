@@ -83,7 +83,12 @@ export function NewsPageClient({
           {pageBanner}
         </div>
       )}
-      <ContentFeedMeta variant="news" />
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+        {!lockedCategory && !lockedDistrict && (
+          <h1 className="madhubani-section-title text-3xl md:text-4xl">{t.nav.news}</h1>
+        )}
+        <ContentFeedMeta />
+      </div>
       <div className="flex flex-wrap items-end gap-3">
         <div className="min-w-[200px] flex-1">
           <input

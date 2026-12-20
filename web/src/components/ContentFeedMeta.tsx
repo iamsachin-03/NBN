@@ -13,11 +13,8 @@ type FeedMeta = {
   publishedArticleCount: number;
 };
 
-export function ContentFeedMeta({
-  variant = "news",
-}: {
-  variant?: "news" | "home" | "history";
-}) {
+/** One-line live status: when the newest story landed and how many are live. */
+export function ContentFeedMeta() {
   const { locale, t } = useLocale();
   const [meta, setMeta] = useState<FeedMeta | null>(null);
 
@@ -31,54 +28,20 @@ export function ContentFeedMeta({
   if (!meta) return null;
 
   return (
-    <div
-      className="madhubani-panel rounded-xl border border-mithila-gold/25 bg-white/80 px-4 py-3 text-sm shadow-card dark:border-stone-600/50 dark:bg-stone-900/90"
-      role="status"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-semibold text-mithila-earth dark:text-stone-100">
-          {variant === "home"
-            ? t.freshness.feedTitleHome
-            : variant === "history"
-              ? t.freshness.feedTitleHistory
-              : t.freshness.feedTitleNews}
-        </p>
-        {meta.prototype && (
-          <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900 dark:bg-amber-950/60 dark:text-amber-200">
-            {t.freshness.sampleMode}
-          </span>
-        )}
-      </div>
-      <ul className="mt-2 space-y-1 text-xs text-stone-600">
-        {meta.lastNewsPublished && (
-          <li>
-            {t.freshness.latestStory}:{" "}
-            <strong>
-              {formatRelativeTime(meta.lastNewsPublished, locale)}
-            </strong>
-            {meta.publishedArticleCount > 0 && (
-              <span className="text-stone-400">
-                {" "}
-                · {meta.publishedArticleCount} {t.freshness.storiesLive}
-              </span>
-            )}
-          </li>
-        )}
-        {meta.lastAgentRun && (
-          <li>
-            {t.freshness.lastRefresh}:{" "}
-            <strong>{formatRelativeTime(meta.lastAgentRun, locale)}</strong>
-            {meta.lastAgentType && (
-              <span className="text-stone-400"> ({meta.lastAgentType})</span>
-            )}
-          </li>
-        )}
-        {!meta.lastNewsPublished && !meta.prototype && (
-          <li>{t.freshness.noLiveStories}</li>
-        )}
-      </ul>
-      <p className="mt-2 text-[11px] text-stone-500">{t.freshness.legend}</p>
-    </div>
+    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-muted" role="status">
+      <span className="relative flex h-2 w-2" aria-hidden>
+        <span className="absolute inline-flex h-full w-full rounded-full bg-mithila-leaf opacity-60 motion-safe:animate-ping" />
+        <span className="relative inline-flex h-2 w-2 rounded-full bg-mithila-leaf" />
+      </span>
+      {meta.lastNewsPublished ? (
+        <span>
+          {t.freshness.latestStory}: <strong className="text-ink">{formatRelativeTime(meta.lastNewsPublished, locale)}</strong>
+          {meta.publishedArticleCount > 0 && <> · {meta.publishedArticleCount} {t.freshness.storiesLive}</>}
+        </span>
+      ) : (
+        <span>{meta.prototype ? t.freshness.sampleMode : t.freshness.noLiveStories}</span>
+      )}
+    </p>
   );
 }
 

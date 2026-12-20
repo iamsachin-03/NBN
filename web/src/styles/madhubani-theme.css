@@ -369,6 +369,46 @@ section:focus-within > * > .madhubani-section-title::after,
   display: none;
 }
 
+/* ─── District / division header — pigment wash and a Sikki-style coil ─── */
+.region-header {
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgb(var(--brand-rgb) / 0.09), transparent 55%),
+    var(--surface) !important;
+}
+
+.region-header > :not(.region-header__coil) {
+  position: relative;
+}
+
+.region-header__coil {
+  position: absolute;
+  right: -2.5rem;
+  top: -2.5rem;
+  width: 11rem;
+  height: 11rem;
+  border-radius: 50%;
+  color: rgb(var(--brand-rgb));
+  background: repeating-radial-gradient(circle, currentColor 0 1px, transparent 1px 9px);
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+html[data-audience="elder"] .region-header__coil,
+html[data-contrast="high"] .region-header__coil {
+  display: none;
+}
+
+/* ─── Story reading column ─── */
+.story-body {
+  font-size: 1.125rem;
+  line-height: 1.8;
+  color: var(--ink);
+}
+
+.story-body p + p {
+  margin-top: 1.1em;
+}
+
 /* ─── Lead story field ─── */
 .bg-hero-mithila {
   border-radius: 18px !important;

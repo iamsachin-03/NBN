@@ -155,7 +155,7 @@ export async function getHomePageData() {
     articles.find((a) => a.breaking) ?? articles[0] ?? null;
   const topRaw = articles
     .filter((a) => a.id !== featuredRaw?.id)
-    .slice(0, 4);
+    .slice(0, 7);
 
   return {
     featured: featuredRaw ? mapArticleToNews(featuredRaw) : null,

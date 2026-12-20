@@ -343,16 +343,10 @@ export const hi: TranslationTree = {
     publishedLabel: "प्रकाशित",
     updatedLabel: "अपडेट",
     postedLabel: "सूचीबद्ध",
-    feedTitleHome: "लाइव समाचार फ़ीड",
-    feedTitleNews: "समाचार की ताज़गी",
-    feedTitleHistory: "लाइव इतिहास खबरें",
     sampleMode: "नमूना सामग्री",
     latestStory: "आखिरी खबर",
     storiesLive: "खबरें लाइव",
-    lastRefresh: "फ़ीड रिफ्रेश",
     noLiveStories: "अभी कोई लाइव खबर नहीं — एजेंट चलाएं या रिव्यू क्यू से अप्रूव करें।",
-    legend:
-      "लाइव = 2 घंटे के भीतर · नया = आज · पुराना/संग्रह = शेयर करने से पहले जाँचें।",
     staticLabel: "डायरेक्टरी लिस्टिंग:",
     staticJobs:
       "नौकरी पोस्ट क्यूरेटेड हैं — आधिकारिक नोटिस पर डेडलाइन ज़रूर जाँचें।",
