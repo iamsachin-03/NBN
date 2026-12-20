@@ -1,15 +1,34 @@
 import type { Locale } from "@/i18n/types";
 import type { NewsArticle } from "@/lib/types";
 import { translateCategory } from "@/i18n";
+import { NEWS_DESK, NEWS_DESK_HINDI } from "@/lib/brand";
+import { districtLabel } from "@/lib/geo";
+
+const MIN_EXCERPT_WORDS = 6;
 
 export function localizedArticleTitle(article: NewsArticle, locale: Locale): string {
   if (locale === "hi" && article.titleHindi) return article.titleHindi;
   return article.title;
 }
 
+/** Feed excerpts are often a slug plus district ("Katihar Social Audit: कटिहार.") or the headline again. */
+export function isUsefulExcerpt(excerpt: string | null | undefined, title: string): boolean {
+  const text = excerpt?.trim() ?? "";
+  if (text.split(/\s+/).length < MIN_EXCERPT_WORDS) return false;
+  return !text.startsWith(title.trim().slice(0, 40));
+}
+
 export function localizedArticleExcerpt(article: NewsArticle, locale: Locale): string {
-  if (locale === "hi" && article.excerptHindi) return article.excerptHindi;
-  return article.excerpt;
+  const excerpt = locale === "hi" && article.excerptHindi ? article.excerptHindi : article.excerpt;
+  return isUsefulExcerpt(excerpt, localizedArticleTitle(article, locale)) ? excerpt : "";
+}
+
+export function localizedDistrict(name: string, locale: Locale): string {
+  return districtLabel(name, locale === "hi");
+}
+
+export function localizedByline(name: string, locale: Locale): string {
+  return locale === "hi" && name === NEWS_DESK ? NEWS_DESK_HINDI : name;
 }
 
 export function localizedCategory(category: string, locale: Locale): string {

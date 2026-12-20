@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { VideoClip } from "@/lib/types";
 import { useLocale } from "@/contexts/LocaleContext";
-import { formatRelativeTime, localizedCategory } from "@/lib/i18n-content";
+import { formatRelativeTime, localizedCategory, localizedDistrict } from "@/lib/i18n-content";
 
 function formatDuration(sec?: number) {
   if (!sec) return null;
@@ -63,7 +63,7 @@ export function VideoCard({ video }: { video: VideoClip }) {
           <div className="flex flex-wrap gap-2 text-xs text-stone-500">
             <span>{category}</span>
             <span>·</span>
-            <span>{video.district}</span>
+            <span>{localizedDistrict(video.district, locale)}</span>
           </div>
           <h3 className="mt-1 line-clamp-2 font-semibold text-gray-900 group-hover:text-brand dark:text-stone-100">
             {title}

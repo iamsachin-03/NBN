@@ -70,10 +70,10 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         otp,
         redirect: false,
       });
-      if (result?.error) throw new Error("Invalid OTP");
+      if (result?.error) throw new Error(t.auth.wrongOtp);
       window.location.href = callbackUrl;
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Login failed");
+      setError(e instanceof Error ? e.message : t.auth.genericError);
     } finally {
       setLoading(false);
     }
@@ -93,10 +93,10 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         if (!res.ok) throw new Error(data.error ?? "Could not create account");
       }
       const result = await signIn("email-password", { email, password, redirect: false });
-      if (result?.error) throw new Error("Incorrect email or password");
+      if (result?.error) throw new Error(t.auth.wrongPassword);
       window.location.href = callbackUrl;
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Authentication failed");
+      setError(e instanceof Error ? e.message : t.auth.genericError);
     } finally {
       setLoading(false);
     }
@@ -124,7 +124,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           >
             {t.auth.google}
           </button>
-        ) : (
+        ) : process.env.NODE_ENV === "development" ? (
           <p className="mt-6 rounded-lg border border-dashed border-gray-300 bg-gray-50 px-3 py-3 text-xs text-gray-600">
             Google sign-in is not configured. Set{" "}
             <code className="rounded bg-gray-200 px-1">GOOGLE_CLIENT_ID</code> and{" "}
@@ -132,31 +132,31 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             in <code className="rounded bg-gray-200 px-1">web/.env.local</code>, then
             restart the dev server. Use phone OTP below in the meantime.
           </p>
-        )}
+        ) : null}
 
         <form onSubmit={handleEmailAuth} className="mt-6 space-y-3">
           {mode === "signup" && (
             <label className="block text-sm">
-              <span className="font-medium text-gray-700">Name</span>
+              <span className="font-medium text-gray-700">{t.auth.name}</span>
               <input required value={name} onChange={(e) => setName(e.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm" />
             </label>
           )}
           <label className="block text-sm">
-            <span className="font-medium text-gray-700">Email</span>
+            <span className="font-medium text-gray-700">{t.auth.email}</span>
             <input required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm" />
           </label>
           <label className="block text-sm">
-            <span className="font-medium text-gray-700">Password</span>
-            <input required type="password" minLength={mode === "signup" ? 8 : undefined} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={mode === "signup" ? "At least 8 characters" : "Your password"} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm" />
+            <span className="font-medium text-gray-700">{t.auth.password}</span>
+            <input required type="password" minLength={mode === "signup" ? 8 : undefined} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={mode === "signup" ? t.auth.passwordNewHint : t.auth.passwordHint} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm" />
           </label>
           {mode === "signup" && (
             <label className="flex items-start gap-2 text-xs text-gray-600">
               <input type="checkbox" checked={whatsappOptIn} onChange={(e) => setWhatsappOptIn(e.target.checked)} className="mt-0.5" />
-              <span>Send me a WhatsApp welcome/update message at the number below. I can opt out later.</span>
+              <span>{t.auth.whatsappOptIn}</span>
             </label>
           )}
           <button type="submit" disabled={loading} className="w-full rounded-lg bg-brand py-2.5 text-sm font-semibold text-white disabled:opacity-50">
-            {mode === "login" ? "Sign in with email" : "Create account with email"}
+            {mode === "login" ? t.auth.emailLogin : t.auth.emailSignup}
           </button>
           {mode === "login" && process.env.NODE_ENV === "development" && (
             <p className="text-center text-xs text-gray-500">
@@ -199,7 +199,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
                 type="text"
                 value={otp}
                 onChange={(e) => setOtp(e.target.value)}
-                placeholder="6-digit code"
+                placeholder={t.auth.otpPlaceholder}
                 maxLength={6}
                 className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm"
               />

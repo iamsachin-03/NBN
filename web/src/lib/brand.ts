@@ -7,3 +7,4 @@ export const SITE_URL =
 export const SITE_ORG = "North Bihar Now Digital Pvt. Ltd.";
 export const CORRESPONDENT_NETWORK = "North Bihar Now Correspondent Network";
 export const NEWS_DESK = "North Bihar Now Desk";
+export const NEWS_DESK_HINDI = "नॉर्थ बिहार नाउ डेस्क";

@@ -8,6 +8,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import {
   formatRelativeTime,
   localizedCategory,
+  localizedDistrict,
 } from "@/lib/i18n-content";
 
 export function WatchPageClient({
@@ -47,7 +48,7 @@ export function WatchPageClient({
               )}
               <span>{category}</span>
               <span>·</span>
-              <span>{video.district}</span>
+              <span>{localizedDistrict(video.district, locale)}</span>
               <span>·</span>
               <time dateTime={video.publishedAt}>
                 {formatRelativeTime(video.publishedAt, locale)}

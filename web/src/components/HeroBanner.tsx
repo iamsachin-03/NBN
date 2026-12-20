@@ -6,6 +6,8 @@ import { getArticleFreshness } from "@/lib/content-freshness";
 import { useLocale } from "@/contexts/LocaleContext";
 import {
   localizedArticleExcerpt,
+  localizedByline,
+  localizedDistrict,
   localizedArticleTitle,
   localizedCategory,
 } from "@/lib/i18n-content";
@@ -51,9 +53,11 @@ export function HeroBanner({ article }: { article: NewsArticle }) {
             title
           )}
         </h1>
-        <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/90 md:text-lg">
-          {excerpt}
-        </p>
+        {excerpt && (
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/90 md:text-lg">
+            {excerpt}
+          </p>
+        )}
         <div className="mt-4 space-y-1">
           <ContentTimestamp
             publishedAt={article.publishedAt}
@@ -61,7 +65,7 @@ export function HeroBanner({ article }: { article: NewsArticle }) {
             light
           />
           <p className="text-xs text-white/80">
-            {article.correspondent}, {article.district}
+            {localizedByline(article.correspondent, locale)}, {localizedDistrict(article.district, locale)}
           </p>
         </div>
       </div>
