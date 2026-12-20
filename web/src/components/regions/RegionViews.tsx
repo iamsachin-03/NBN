@@ -34,8 +34,9 @@ export function RegionsOverview({ counts }: { counts: Record<string, number> }) 
 
   return (
     <div className="space-y-6">
-      <header className="madhubani-panel p-5">
-        <h1 className="font-display text-2xl font-bold text-mithila-indigo dark:text-stone-100 md:text-3xl">{f.regions.title}</h1>
+      <header className="madhubani-panel region-header overflow-hidden p-5">
+        <div className="region-header__coil" aria-hidden />
+        <h1 className="font-display text-3xl font-bold text-ink md:text-4xl">{f.regions.title}</h1>
         <p className="mt-2 max-w-3xl text-sm text-stone-700 dark:text-stone-300">{f.regions.subtitle}</p>
       </header>
 
@@ -153,12 +154,13 @@ export function AreaView({
         {district && <> / <span className="font-semibold text-stone-700 dark:text-stone-200">{hindi ? district.nameHi : district.name}</span></>}
       </nav>
 
-      <header className="madhubani-panel p-5">
-        <p className="text-xs font-bold uppercase tracking-wide text-mithila-earth">
+      <header className="madhubani-panel region-header overflow-hidden p-5">
+        <div className="region-header__coil" aria-hidden />
+        <p className="relative text-xs font-semibold text-brand">
           {district ? `${f.regions.division}: ${hindi ? division.nameHi : division.name}` : `${f.regions.division} · ${hindi ? division.culturalRegionHi : division.culturalRegion}`}
         </p>
-        <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="font-display text-2xl font-bold text-mithila-indigo dark:text-stone-100 md:text-3xl">
+        <div className="relative mt-1 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="font-display text-3xl font-bold text-ink md:text-4xl">
             {division.emoji} {district ? (hindi ? district.nameHi : district.name) : hindi ? division.nameHi : division.name}
           </h1>
           {district && (
@@ -194,9 +196,7 @@ export function AreaView({
               <Link
                 href={districtHref(d)}
                 aria-current={d.slug === districtSlug ? "page" : undefined}
-                className={`no-underline inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold ${
-                  d.slug === districtSlug ? "border-brand bg-brand text-white" : "border-stone-300 bg-white hover:border-brand dark:border-stone-600 dark:bg-stone-800"
-                }`}
+                className={`header-pill no-underline gap-1 text-xs ${d.slug === districtSlug ? "is-active" : ""}`}
               >
                 {hindi ? d.nameHi : d.name}
                 <span className="opacity-70">{counts[d.name] ?? 0}</span>

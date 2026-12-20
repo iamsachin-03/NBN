@@ -257,15 +257,10 @@ export type TranslationTree = {
     publishedLabel: string;
     updatedLabel: string;
     postedLabel: string;
-    feedTitleHome: string;
-    feedTitleNews: string;
-    feedTitleHistory: string;
     sampleMode: string;
     latestStory: string;
     storiesLive: string;
-    lastRefresh: string;
     noLiveStories: string;
-    legend: string;
     staticLabel: string;
     staticJobs: string;
     staticMarketplace: string;
