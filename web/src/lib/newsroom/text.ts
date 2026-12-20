@@ -90,9 +90,14 @@ const MIN_SENTENCE = 25;
  * Splits on Hindi danda and Latin sentence ends. A short opening piece is a dateline ("दरभंगा.") and is
  * dropped; later short pieces are abbreviations ("डॉ.") and are joined to the following sentence.
  */
+/** Some feeds open the body with an English SEO keyword list, e.g. "NEET JEE preparation : खगड़िया: ...". */
+const KEYWORD_PREFIX = /^[A-Za-z0-9][A-Za-z0-9 ,&'’-]{2,100}\s:\s*(?=[\u0900-\u097F])/u;
+
 export function splitSentences(text: string): string[] {
   const pieces = text
     .replace(/\s+/g, " ")
+    .trim()
+    .replace(KEYWORD_PREFIX, "")
     .split(/(?<=[।?!.])\s+/u)
     .map((s) => s.trim())
     .filter(Boolean);

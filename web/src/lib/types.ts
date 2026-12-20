@@ -1,5 +1,6 @@
 import type { VerificationLevel } from "@prisma/client";
 import type { Citation } from "@/lib/newsroom/citations";
+import type { ArticleFormats } from "@/lib/newsroom/formats";
 
 /** A name from `DISTRICT_INFO` in `@/lib/geo`, "Patna", or "North Bihar" when unknown */
 export type District = string;
@@ -45,6 +46,7 @@ export interface NewsArticle {
   verified: boolean;
   verification?: VerificationLevel;
   citations?: Citation[];
+  formats?: ArticleFormats | null;
   publishedAt: string;
   updatedAt?: string | null;
   imageUrl?: string;
