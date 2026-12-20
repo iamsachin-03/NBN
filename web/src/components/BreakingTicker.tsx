@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useLocale } from "@/contexts/LocaleContext";
 import { SegmentBadge } from "./SegmentBadge";
 
 export function BreakingTicker() {
   const { locale, t } = useLocale();
+  const pathname = usePathname();
   const [headlinesHi, setHeadlinesHi] = useState<string[]>([]);
   const [headlinesEn, setHeadlinesEn] = useState<string[]>([]);
 
@@ -20,7 +22,7 @@ export function BreakingTicker() {
   }, []);
 
   const headlines = locale === "hi" ? headlinesHi : headlinesEn;
-  if (headlines.length === 0) return null;
+  if (headlines.length === 0 || pathname.startsWith("/admin")) return null;
 
   const items = [...headlines, ...headlines];
 

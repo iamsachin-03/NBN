@@ -8,7 +8,7 @@ import { DISTRICT_INFO, districtHref, districtLabel } from "@/lib/geo";
 import { KIDS_PALETTE, KIDS_QUIZ } from "@/data/kids";
 import type { CultureStory, NewsArticle } from "@/lib/types";
 
-const CARD = "kids-card rounded-3xl border-[3px] border-stone-900 bg-white p-5 shadow-[4px_4px_0_#141414] dark:border-stone-200 dark:bg-stone-900";
+const CARD = "madhubani-panel kids-card p-5";
 
 function Quiz() {
   const { f, locale } = useLocale();
@@ -34,8 +34,8 @@ function Quiz() {
   return (
     <section className={CARD} aria-labelledby="kids-quiz">
       <div className="flex items-center justify-between">
-        <h2 id="kids-quiz" className="text-xl font-extrabold">❓ {f.kids.quiz}</h2>
-        <span className="rounded-full bg-amber-200 px-3 py-1 text-sm font-bold text-stone-900">⭐ {score}</span>
+        <h2 id="kids-quiz" className="font-display text-xl font-bold">❓ {f.kids.quiz}</h2>
+        <span className="kids-score">⭐ {score}</span>
       </div>
       <p className="mt-3 text-lg font-semibold">{hindi ? q.qHi : q.q}</p>
       <div className="mt-3 grid gap-2 sm:grid-cols-3">
@@ -44,13 +44,7 @@ function Quiz() {
             key={o.en}
             type="button"
             onClick={() => choose(i)}
-            className={`rounded-2xl border-[3px] px-4 py-3 text-lg font-bold transition ${
-              done && i === q.answer
-                ? "border-green-700 bg-green-200 text-green-950"
-                : done && i === picked
-                  ? "border-red-700 bg-red-100 text-red-900"
-                  : "border-stone-900 bg-sky-100 text-stone-900 hover:-translate-y-0.5 dark:border-stone-200"
-            }`}
+            className={`kids-option ${done && i === q.answer ? "is-correct" : done && i === picked ? "is-wrong" : ""}`}
           >
             {hindi ? o.hi : o.en}
           </button>
@@ -85,7 +79,7 @@ function ColourFish() {
 
   return (
     <section className={CARD} aria-labelledby="kids-colour">
-      <h2 id="kids-colour" className="text-xl font-extrabold">🎨 {f.kids.colour}</h2>
+      <h2 id="kids-colour" className="font-display text-xl font-bold">🎨 {f.kids.colour}</h2>
       <p className="mt-1 text-sm text-stone-600 dark:text-stone-300">{f.kids.colourHint}</p>
       <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Colours">
         {KIDS_PALETTE.map((c) => (
@@ -126,9 +120,10 @@ export function KidsPageClient({ tales, news }: { tales: CultureStory[]; news: N
 
   return (
     <div className="space-y-6">
-      <header className={`${CARD} bg-gradient-to-br from-amber-100 via-white to-sky-100 dark:from-stone-900 dark:to-stone-900`}>
+      <header className={`${CARD} kids-hero overflow-hidden`}>
+        <div className="motif-coil-field text-brand" aria-hidden />
         <p className="text-4xl" aria-hidden>🐟 🦚 🌞 🐘</p>
-        <h1 className="mt-2 font-display text-3xl font-extrabold text-stone-900 dark:text-stone-50">{f.kids.title}</h1>
+        <h1 className="mt-2 font-display text-3xl font-extrabold text-ink md:text-4xl">{f.kids.title}</h1>
         <p className="mt-2 max-w-2xl text-lg text-stone-700 dark:text-stone-300">{f.kids.subtitle}</p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           {audience !== "kids" ? (
@@ -136,7 +131,7 @@ export function KidsPageClient({ tales, news }: { tales: CultureStory[]; news: N
               🧒 {f.a11y.kids}
             </button>
           ) : (
-            <button type="button" onClick={() => update({ audience: "adult" })} className="rounded-full border-2 border-stone-900 px-4 py-1.5 text-sm font-semibold">
+            <button type="button" onClick={() => update({ audience: "adult" })} className="btn-brand-outline rounded-full px-4 py-1.5 text-sm">
               👤 {f.a11y.adult}
             </button>
           )}
@@ -151,7 +146,7 @@ export function KidsPageClient({ tales, news }: { tales: CultureStory[]; news: N
 
       {tales.length > 0 && (
         <section aria-labelledby="kids-tales">
-          <h2 id="kids-tales" className="mb-3 text-2xl font-extrabold">📖 {f.kids.tales}</h2>
+          <h2 id="kids-tales" className="madhubani-section-title mb-3">📖 {f.kids.tales}</h2>
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {tales.map((s) => (
               <article key={s.id} className={CARD}>
@@ -164,11 +159,11 @@ export function KidsPageClient({ tales, news }: { tales: CultureStory[]; news: N
       )}
 
       <section aria-labelledby="kids-facts">
-        <h2 id="kids-facts" className="mb-3 text-2xl font-extrabold">💡 {f.kids.facts}</h2>
+        <h2 id="kids-facts" className="madhubani-section-title mb-3">💡 {f.kids.facts}</h2>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {facts.map((d) => (
             <li key={d.slug}>
-              <Link href={districtHref(d)} className={`no-underline block ${CARD} p-4 hover:-translate-y-0.5`}>
+              <Link href={districtHref(d)} className={`no-underline block ${CARD} card-lift p-4`}>
                 <span className="block text-sm font-bold text-brand">{hindi ? d.nameHi : d.name}</span>
                 <span className="block text-base text-stone-800 dark:text-stone-200">{hindi ? d.knownHi : d.known}</span>
               </Link>
@@ -179,10 +174,10 @@ export function KidsPageClient({ tales, news }: { tales: CultureStory[]; news: N
 
       {news.length > 0 && (
         <section aria-labelledby="kids-news">
-          <h2 id="kids-news" className="mb-3 text-2xl font-extrabold">📰 {hindi ? "बच्चों के लिए खबरें" : "Good news nearby"}</h2>
+          <h2 id="kids-news" className="madhubani-section-title mb-3">📰 {hindi ? "बच्चों के लिए खबरें" : "Good news nearby"}</h2>
           <div className="grid gap-4 md:grid-cols-2">
             {news.map((a) => (
-              <Link key={a.id} href={`/news/${a.slug ?? a.id}`} className={`no-underline block ${CARD}`}>
+              <Link key={a.id} href={`/news/${a.slug ?? a.id}`} className={`no-underline block ${CARD} card-lift`}>
                 <span className="text-sm font-bold text-brand">{districtLabel(a.district, hindi)}</span>
                 <span className="mt-1 block text-lg font-bold">{hindi && a.titleHindi ? a.titleHindi : a.title}</span>
               </Link>
