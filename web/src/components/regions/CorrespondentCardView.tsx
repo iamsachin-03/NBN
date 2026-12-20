@@ -21,7 +21,7 @@ export function CorrespondentCardView({ card, compact = false }: { card: Corresp
       href={`/correspondents/${card.slug}`}
       className="no-underline flex gap-3 rounded-lg border bg-white p-3 transition hover:border-brand dark:border-stone-700 dark:bg-stone-900"
     >
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-stone-900 bg-brand/15 font-bold text-brand" aria-hidden>
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-brand/30 bg-brand/10 font-bold text-brand" aria-hidden>
         {initials}
       </span>
       <span className="min-w-0 flex-1 text-sm">

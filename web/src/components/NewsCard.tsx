@@ -22,7 +22,7 @@ export function NewsCard({ article, featured }: { article: NewsArticle; featured
   const freshness = getArticleFreshness(article.publishedAt, article.updatedAt);
 
   return (
-    <article className="madhubani-panel rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-stone-700 dark:bg-stone-900">
+    <article className="madhubani-panel card-lift rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-stone-700 dark:bg-stone-900">
       <div className="flex flex-wrap items-center gap-2">
         <ContentFreshnessBadge
           tier={freshness}

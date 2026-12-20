@@ -89,7 +89,7 @@ export function MobileMenu() {
               </>
             ) : (
               <div className="flex gap-2">
-                <Link href="/login" className="flex-1 rounded-lg border-2 border-stone-900 py-2 text-center text-sm font-semibold dark:border-stone-300">
+                <Link href="/login" className="flex-1 rounded-lg border border-hairline py-2 text-center text-sm font-semibold">
                   {t.header.login}
                 </Link>
                 <Link href="/alerts" className="btn-brand flex-1 py-2 text-center">

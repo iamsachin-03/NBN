@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Noto_Sans, Noto_Serif } from "next/font/google";
+import { Martel, Mukta } from "next/font/google";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
@@ -9,14 +9,16 @@ import { BRAND_COLORS } from "@/components/og/BrandMark";
 import { getExperience } from "@/lib/experience-server";
 import "./globals.css";
 
-const notoSans = Noto_Sans({
+const mukta = Mukta({
   subsets: ["latin", "devanagari"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-body",
   display: "swap",
 });
 
-const notoSerif = Noto_Serif({
-  subsets: ["latin"],
+const martel = Martel({
+  subsets: ["latin", "devanagari"],
+  weight: ["400", "700", "800"],
   variable: "--font-display",
   display: "swap",
 });
@@ -55,7 +57,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: BRAND_COLORS.sindoor,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: BRAND_COLORS.paper },
+    { media: "(prefers-color-scheme: dark)", color: BRAND_COLORS.lampBlack },
+  ],
 };
 
 export default async function RootLayout({
@@ -67,7 +72,7 @@ export default async function RootLayout({
   return (
     <html
       lang="hi"
-      className={`madhubani-site ${notoSans.variable} ${notoSerif.variable}`}
+      className={`madhubani-site ${mukta.variable} ${martel.variable}`}
       data-audience={experience.audience}
       data-region-theme={experience.theme}
       data-text={experience.text}

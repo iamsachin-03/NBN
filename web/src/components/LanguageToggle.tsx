@@ -18,7 +18,7 @@ export function LanguageToggle({ full = false }: { full?: boolean }) {
 
   return (
     <div
-      className="flex flex-wrap items-stretch overflow-hidden rounded border-2 border-stone-900 bg-white text-xs dark:border-stone-400 dark:bg-stone-800"
+      className="header-segmented text-xs"
       role="group"
       aria-label={f.a11y.language}
     >
@@ -28,11 +28,7 @@ export function LanguageToggle({ full = false }: { full?: boolean }) {
           type="button"
           lang={l.id}
           onClick={() => setLanguage(l.id)}
-          className={`min-h-8 px-2.5 py-1 font-semibold transition ${
-            language === l.id
-              ? "bg-brand text-white"
-              : "text-stone-700 hover:bg-brand/10 dark:text-stone-200"
-          }`}
+          className={`header-segmented__option ${language === l.id ? "is-active" : ""}`}
           aria-pressed={language === l.id}
         >
           {full ? l.label : l.short}

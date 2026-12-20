@@ -66,9 +66,7 @@ export function RegionsOverview({ counts }: { counts: Record<string, number> }) 
                   <li key={d.slug}>
                     <Link
                       href={districtHref(d)}
-                      className={`no-underline inline-flex items-center gap-1 rounded-full border-2 border-stone-900 px-2.5 py-1 text-xs font-semibold shadow-[2px_2px_0_#141414] transition hover:-translate-y-0.5 dark:border-stone-300 ${
-                        mine === d.name ? "bg-brand text-white" : "bg-white text-stone-900 dark:bg-stone-800 dark:text-stone-100"
-                      }`}
+                      className={`header-pill no-underline gap-1 text-xs ${mine === d.name ? "is-active" : ""}`}
                     >
                       {hindi ? d.nameHi : d.name}
                       {d.partial && <span aria-hidden>*</span>}
