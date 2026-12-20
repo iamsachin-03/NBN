@@ -64,6 +64,66 @@ export async function releaseReview(ingestId: string, userId: string): Promise<v
   });
 }
 
+export type DecisionOutcome = "ok" | "missing" | "decided" | "locked";
+
+type Decision = {
+  ingestId: string;
+  userId: string;
+  decision: "MANUAL_APPROVED" | "REJECTED";
+  rejectReason?: RejectReason;
+  district?: string;
+};
+
+class DecisionConflict extends Error {
+  constructor(readonly outcome: DecisionOutcome) {
+    super(outcome);
+  }
+}
+
+/**
+ * Both writes are conditional, so of two editors deciding at once exactly one wins: the row lock makes the
+ * second transaction re-check the status and claim after the first commits.
+ */
+export async function recordDecision({ ingestId, userId, decision, rejectReason, district }: Decision): Promise<DecisionOutcome> {
+  const now = new Date();
+  const fromStatuses: ("PENDING_REVIEW" | "HELD")[] = decision === "REJECTED" ? ["PENDING_REVIEW", "HELD"] : ["PENDING_REVIEW"];
+  try {
+    await prisma.$transaction(async (tx) => {
+      const moved = await tx.scrapedIngest.updateMany({
+        where: { id: ingestId, status: { in: fromStatuses } },
+        data: { status: decision === "MANUAL_APPROVED" ? "APPROVED" : "REJECTED", ...(district ? { district } : {}) },
+      });
+      if (moved.count === 0) {
+        const exists = await tx.scrapedIngest.count({ where: { id: ingestId } });
+        throw new DecisionConflict(exists ? "decided" : "missing");
+      }
+      const reviewed = await tx.contentReview.updateMany({
+        where: {
+          ingestId,
+          OR: [{ claimedById: null }, { claimedById: userId }, { claimedAt: null }, { claimedAt: { lte: claimCutoff(now) } }],
+        },
+        data: {
+          decision,
+          reviewerId: userId,
+          reviewedAt: now,
+          rejectReason: rejectReason ? REJECT_REASONS[rejectReason] : null,
+          claimedById: null,
+          claimedAt: null,
+        },
+      });
+      if (reviewed.count === 0) {
+        const exists = await tx.contentReview.count({ where: { ingestId } });
+        throw new DecisionConflict(exists ? "locked" : "missing");
+      }
+      if (district) await tx.correspondentDraft.updateMany({ where: { ingestId }, data: { district } });
+    });
+    return "ok";
+  } catch (error) {
+    if (error instanceof DecisionConflict) return error.outcome;
+    throw error;
+  }
+}
+
 export type DeskSummary = {
   queued: number;
   held: number;

@@ -12,6 +12,7 @@ import {
   isClaimedByOther,
   isRejectReason,
   parseFactors,
+  recordDecision,
   releaseReview,
 } from "@/lib/newsroom/desk";
 
@@ -130,40 +131,21 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid district" }, { status: 400 });
   }
 
-  const ingest = await prisma.scrapedIngest.findUnique({ where: { id: ingestId }, include: { review: true } });
-  if (!ingest?.review) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  const outcome = await recordDecision({ ingestId, userId, decision, rejectReason: decision === "REJECTED" ? rejectReason : undefined, district: district || undefined });
+  switch (outcome) {
+    case "ok":
+      break;
+    case "missing":
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
+    case "decided":
+      return NextResponse.json({ error: "Already decided" }, { status: 409 });
+    case "locked":
+      return NextResponse.json({ error: "Another editor is reviewing this story" }, { status: 409 });
+    default: {
+      const unhandled: never = outcome;
+      throw new Error(`Unknown outcome ${unhandled}`);
+    }
   }
-  const decidable = ingest.status === "PENDING_REVIEW" || (ingest.status === "HELD" && decision === "REJECTED");
-  if (!decidable) {
-    return NextResponse.json({ error: "Already decided" }, { status: 409 });
-  }
-  if (isClaimedByOther(ingest.review, userId)) {
-    return NextResponse.json({ error: "Another editor is reviewing this story" }, { status: 409 });
-  }
-
-  const status = decision === "MANUAL_APPROVED" ? "APPROVED" : "REJECTED";
-
-  await prisma.$transaction([
-    prisma.contentReview.update({
-      where: { ingestId },
-      data: {
-        decision,
-        reviewerId: userId,
-        reviewedAt: new Date(),
-        rejectReason: decision === "REJECTED" ? REJECT_REASONS[rejectReason as keyof typeof REJECT_REASONS] : null,
-        claimedById: null,
-        claimedAt: null,
-      },
-    }),
-    prisma.scrapedIngest.update({
-      where: { id: ingestId },
-      data: { status, ...(district ? { district } : {}) },
-    }),
-    ...(district
-      ? [prisma.correspondentDraft.updateMany({ where: { ingestId }, data: { district } })]
-      : []),
-  ]);
 
   let published = 0;
   if (decision === "MANUAL_APPROVED") {
