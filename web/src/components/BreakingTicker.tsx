@@ -25,13 +25,13 @@ export function BreakingTicker() {
   const items = [...headlines, ...headlines];
 
   return (
-    <div className="bg-brand text-white">
+    <div className="news-ticker">
       <div className="site-container relative flex items-center gap-3 overflow-hidden py-1.5">
         <SegmentBadge variant="breaking" label={t.segmentBadges.breaking} compact />
         <div className="relative min-w-0 flex-1 overflow-hidden">
-          <div className="ticker-animate flex whitespace-nowrap text-xs sm:text-sm">
+          <div className="ticker-animate flex whitespace-nowrap text-sm">
             {items.map((headline, i) => (
-              <span key={i} className="mx-6">
+              <span key={i} className="news-ticker__item">
                 {headline}
               </span>
             ))}

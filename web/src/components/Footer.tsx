@@ -47,17 +47,17 @@ export function Footer() {
               </div>
               <span className="font-bold text-white">{SITE_NAME}</span>
             </div>
-            <p className="mt-3 text-sm text-orange-100/80">{t.footer.about}</p>
+            <p className="mt-3 text-sm text-stone-300">{t.footer.about}</p>
           </div>
 
           <div>
-            <h3 className="text-sm font-bold text-mithila-gold">{t.footer.news}</h3>
-            <ul className="mt-2 space-y-1.5 text-sm text-orange-100/80">
+            <h3 className="madhubani-footer__heading">{t.footer.news}</h3>
+            <ul className="mt-2 space-y-1.5 text-sm text-stone-300">
               {t.footer.newsLinks.map((l, i) => (
                 <li key={l}>
                   <Link
                     href={NEWS_LINK_HREFS[i] ?? "/news"}
-                    className="hover:text-mithila-gold"
+                    className="hover:text-amber-200"
                   >
                     {l}
                   </Link>
@@ -67,15 +67,15 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="text-sm font-bold text-mithila-gold">{t.footer.services}</h3>
-            <ul className="mt-2 space-y-1.5 text-sm text-orange-100/80">
+            <h3 className="madhubani-footer__heading">{t.footer.services}</h3>
+            <ul className="mt-2 space-y-1.5 text-sm text-stone-300">
               {serviceLinks.map((l) => {
                 const i = t.footer.serviceLinks.indexOf(l);
                 return (
                 <li key={l}>
                   <Link
                     href={SERVICE_LINK_HREFS[i] ?? "/"}
-                    className="hover:text-mithila-gold"
+                    className="hover:text-amber-200"
                   >
                     {l}
                   </Link>
@@ -86,18 +86,18 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="text-sm font-bold text-mithila-gold">{t.footer.districts}</h3>
-            <ul className="mt-2 space-y-2 text-sm text-orange-100/80">
+            <h3 className="madhubani-footer__heading">{t.footer.districts}</h3>
+            <ul className="mt-2 space-y-2 text-sm text-stone-300">
               {DIVISIONS.map((div) => (
                 <li key={div.id}>
-                  <Link href={divisionHref(div.id)} className="font-semibold text-orange-50 hover:text-mithila-gold">
+                  <Link href={divisionHref(div.id)} className="font-semibold text-stone-100 hover:text-amber-200">
                     {hindi ? div.nameHi : div.name}
                   </Link>
                   <span className="block text-xs leading-relaxed">
                     {districtsOfDivision(div.id).map((d, i) => (
                       <span key={d.slug}>
                         {i > 0 && " · "}
-                        <Link href={districtHref(d)} className="hover:text-mithila-gold">
+                        <Link href={districtHref(d)} className="hover:text-amber-200">
                           {hindi ? d.nameHi : d.name}
                         </Link>
                       </span>
@@ -106,7 +106,7 @@ export function Footer() {
                 </li>
               ))}
               <li>
-                <Link href="/patna" className="hover:text-mithila-gold">
+                <Link href="/patna" className="hover:text-amber-200">
                   {hindi ? "पटना (राजधानी)" : "Patna (capital)"}
                 </Link>
               </li>
@@ -114,11 +114,11 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="text-sm font-bold text-mithila-gold">{t.footer.company}</h3>
-            <ul className="mt-2 space-y-1.5 text-sm text-orange-100/80">
+            <h3 className="madhubani-footer__heading">{t.footer.company}</h3>
+            <ul className="mt-2 space-y-1.5 text-sm text-stone-300">
               {COMPANY_PAGES.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="hover:text-mithila-gold">
+                  <Link href={link.href} className="hover:text-amber-200">
                     {t.pages.footer[link.labelKey]}
                   </Link>
                 </li>
@@ -127,10 +127,10 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-8 border-t border-orange-900/50 pt-6">
-          <p className="text-center text-xs text-orange-200/80">{t.footer.trustNote}</p>
+        <div className="mt-8 border-t border-white/10 pt-6">
+          <p className="text-center text-xs text-stone-400">{t.footer.trustNote}</p>
         </div>
-        <div className="mt-4 flex flex-col items-center justify-between gap-2 text-xs text-orange-200/70 sm:flex-row">
+        <div className="mt-4 flex flex-col items-center justify-between gap-2 text-xs text-stone-400 sm:flex-row">
           <p>{t.footer.copyright}</p>
           <p>{t.footer.pride}</p>
         </div>

@@ -5,6 +5,8 @@ export const BRAND_COLORS = {
   sindoor: "#C41E3A",
   saffron: "#EA580C",
   sun: "#F59E0B",
+  paper: "#FBF8F3",
+  lampBlack: "#14110E",
 } as const;
 
 export function BrandMark({ size, rounded = false }: { size: number; rounded?: boolean }) {

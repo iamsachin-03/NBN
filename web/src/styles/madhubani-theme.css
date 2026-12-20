@@ -1,115 +1,146 @@
 /**
- * North Bihar Now — Madhubani / Mithila painting theme
- * Bold black outlines, natural dye palette, kohbar frames, sun–fish–peacock motifs.
+ * North Bihar Now — "rice paper and pigment" design system.
+ * Paper surfaces, warm ink, hairlines; the Mithila roots live in four quiet line motifs:
+ *   kachni double line (Madhubani line work), running stitch (Sujni),
+ *   coil (Sikki grass work), wave border (Manjusha scrolls).
+ * Motifs are masks filled with `currentColor` so region themes recolour them.
+ * Design doc: docs/ui-redesign.md in the agent store.
  */
 
 :root {
-  --md-line: #141414;
-  --md-wall: #f0dcc0;
-  --md-cream: #fdf6e3;
-  --md-paper: #fffdf8;
-  --md-orange: #ea580c;
-  --md-orange-deep: #9a3412;
-  --md-red: #ea580c;
-  --md-red-deep: #9a3412;
-  --md-blue: #1e4a7a;
-  --md-yellow: #e8a317;
-  --md-green: #2d6a4f;
-  --md-orange: #e85d04;
-  --md-frame: 3px solid var(--md-line);
-  --md-shadow: 3px 3px 0 var(--md-line);
+  --paper: #fbf8f3;
+  --surface: #ffffff;
+  --surface-2: #f4efe7;
+  --ink: #1c1814;
+  --ink-muted: #5e554c;
+  --hairline: rgb(28 24 20 / 0.1);
+  --hairline-strong: rgb(28 24 20 / 0.18);
+  --haldi: #d99a0e;
+  --radius-card: 14px;
+  --radius-control: 10px;
+  --shadow-1: 0 1px 2px rgb(28 24 20 / 0.05);
+  --shadow-2: 0 10px 28px -14px rgb(28 24 20 / 0.28);
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --content-max: 1240px;
+
+  --motif-kachni: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M0 .5h8M0 7.5h8M2 6l4-4' stroke='%23000' fill='none'/%3E%3C/svg%3E");
+  --motif-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='12'%3E%3Cpath d='M0 6c4-5 12-5 16 0s12 5 16 0' stroke='%23000' stroke-width='1.5' fill='none'/%3E%3Ccircle cx='8' cy='10.5' r='1.2'/%3E%3Ccircle cx='24' cy='1.5' r='1.2'/%3E%3C/svg%3E");
+  --motif-coil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cg fill='none' stroke='%23000'%3E%3Ccircle cx='16' cy='16' r='9'/%3E%3Ccircle cx='16' cy='16' r='5.5'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='1.6'/%3E%3C/svg%3E");
+
+  /* Legacy aliases still read by heritage / culture / history sheets */
+  --md-line: var(--hairline-strong);
+  --md-wall: var(--paper);
+  --md-cream: var(--surface-2);
+  --md-paper: var(--surface);
+  --md-red: rgb(var(--brand-rgb));
+  --md-red-deep: rgb(var(--brand-deep-rgb));
+  --md-orange: rgb(var(--brand-rgb));
+  --md-orange-deep: rgb(var(--brand-deep-rgb));
+  --md-blue: rgb(var(--secondary-rgb));
+  --md-yellow: var(--haldi);
+  --md-green: rgb(var(--leaf-rgb));
+  --md-earth: rgb(var(--earth-rgb));
+  --md-frame: 1px solid var(--hairline);
+  --md-shadow: var(--shadow-1);
 }
 
 html.dark {
-  --md-line: #e7e5e4;
-  --md-wall: #1c1917;
-  --md-cream: #292524;
-  --md-paper: #1c1917;
-  --md-shadow: 3px 3px 0 #44403c;
+  --paper: #14110e;
+  --surface: #1d1915;
+  --surface-2: #27211c;
+  --ink: #f3ede4;
+  --ink-muted: #b5aa9c;
+  --hairline: rgb(243 237 228 / 0.1);
+  --hairline-strong: rgb(243 237 228 / 0.2);
+  --haldi: #f2c14e;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 12px 30px -14px rgb(0 0 0 / 0.7);
+  --md-blue: rgb(var(--brand-ink-rgb));
 }
 
-/* ─── Wall canvas (mud + rice-paste base) ─── */
+/* ─── Motifs ─── */
+.motif-kachni,
+.motif-wave {
+  display: block;
+  width: 100%;
+  background-color: currentColor;
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  pointer-events: none;
+}
+
+.motif-kachni {
+  height: 8px;
+  -webkit-mask-image: var(--motif-kachni);
+  mask-image: var(--motif-kachni);
+}
+
+.motif-wave {
+  height: 12px;
+  -webkit-mask-image: var(--motif-wave);
+  mask-image: var(--motif-wave);
+}
+
+.motif-coil-field {
+  position: absolute;
+  inset: 0;
+  background-color: currentColor;
+  -webkit-mask-image: var(--motif-coil);
+  mask-image: var(--motif-coil);
+  -webkit-mask-size: 32px 32px;
+  mask-size: 32px 32px;
+  opacity: 0.07;
+  pointer-events: none;
+}
+
+.stitch-rule {
+  height: 2px;
+  border: 0;
+  color: rgb(var(--brand-rgb));
+  background: repeating-linear-gradient(90deg, currentColor 0 7px, transparent 7px 12px);
+  opacity: 0.45;
+}
+
+/* ─── Page canvas ─── */
 .madhubani-wall {
-  background-color: var(--md-wall);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23141414' stroke-width='0.6' opacity='0.07'%3E%3Crect x='20' y='20' width='120' height='120'/%3E%3Crect x='36' y='36' width='88' height='88'/%3E%3Ccircle cx='80' cy='80' r='10'/%3E%3Cpath d='M80 56v8M80 96v8M56 80h8M96 80h8'/%3E%3C/g%3E%3Ccircle cx='24' cy='24' r='2' fill='%23C41E3A' opacity='0.12'/%3E%3Ccircle cx='136' cy='136' r='2' fill='%231E4A7A' opacity='0.12'/%3E%3C/svg%3E");
-  background-size: 160px 160px;
+  background-color: var(--paper);
+  color: var(--ink);
 }
 
-html.dark.madhubani-wall {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23fafaf9' stroke-width='0.5' opacity='0.06'%3E%3Crect x='20' y='20' width='120' height='120'/%3E%3Crect x='36' y='36' width='88' height='88'/%3E%3Ccircle cx='80' cy='80' r='10'/%3E%3C/g%3E%3C/svg%3E");
-}
-
-/* ─── Site shell — full viewport width ─── */
 .madhubani-site-frame {
   width: 100%;
-  max-width: none;
   min-height: 100dvh;
-  margin: 0;
-  border: none;
-  background: var(--md-paper);
-  box-shadow: none;
+  background: var(--paper);
 }
 
-/* Fish border strip (top of page) */
-.madhubani-site-frame::before {
-  content: "";
-  display: block;
-  height: 28px;
-  background-color: var(--md-cream);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='28' viewBox='0 0 120 28'%3E%3Cg fill='%231E4A7A' stroke='%23141414' stroke-width='0.7'%3E%3Cellipse cx='20' cy='14' rx='10' ry='5'/%3E%3Cpath d='M30 14h6l4-4v8l-4-4z'/%3E%3Cellipse cx='60' cy='14' rx='10' ry='5'/%3E%3Cpath d='M70 14h6l4-4v8l-4-4z'/%3E%3Cellipse cx='100' cy='14' rx='10' ry='5'/%3E%3Cpath d='M110 14h6l4-4v8l-4-4z'/%3E%3C/g%3E%3Cpath d='M0 2h120M0 26h120' stroke='%23141414' stroke-width='1.5'/%3E%3C/svg%3E");
-  background-repeat: repeat-x;
-  background-size: 120px 28px;
-  border-bottom: 2px solid var(--md-line);
-}
-
-html.dark .madhubani-site-frame::before {
-  background-color: var(--md-cream);
-  opacity: 0.95;
-}
-
-/* ─── Five-pigment stripe ─── */
+/* ─── Brand band (header top edge, footer) — kachni double line ─── */
 .madhubani-stripe,
 .mithila-stripe {
+  display: block;
   height: 6px;
   width: 100%;
-  border-bottom: 2px solid var(--md-line);
-  background: repeating-linear-gradient(
-    90deg,
-    var(--md-red) 0 18px,
-    var(--md-orange) 18px 36px,
-    var(--md-yellow) 36px 54px,
-    var(--md-green) 54px 72px,
-    var(--md-blue) 72px 90px
-  );
+  background-color: rgb(var(--brand-rgb));
+  -webkit-mask-image: var(--motif-kachni);
+  mask-image: var(--motif-kachni);
+  -webkit-mask-size: 8px 6px;
+  mask-size: 8px 6px;
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
 }
 
-/* ─── Main content area ─── */
+/* ─── Content width ─── */
 .madhubani-main,
 .mithila-main-panel {
   width: 100%;
-  max-width: none;
+  max-width: var(--content-max);
+  margin: 0 auto;
   box-sizing: border-box;
-  padding: 1rem 1rem 1.5rem;
+  padding: 1rem 1rem 2rem;
 }
 
-@media (min-width: 640px) {
-  .madhubani-main,
-  .mithila-main-panel {
-    padding: 1.25rem 1.5rem 2rem;
-  }
-}
-
-@media (min-width: 1024px) {
-  .madhubani-main,
-  .mithila-main-panel {
-    padding: 1.5rem 2rem 2.5rem;
-  }
-}
-
-/* Full-width page gutters — no max-width cap */
 .site-container {
   width: 100%;
-  max-width: none;
+  max-width: var(--content-max);
   margin-left: auto;
   margin-right: auto;
   padding-left: 1rem;
@@ -118,6 +149,10 @@ html.dark .madhubani-site-frame::before {
 }
 
 @media (min-width: 640px) {
+  .madhubani-main,
+  .mithila-main-panel {
+    padding: 1.5rem 1.5rem 2.5rem;
+  }
   .site-container {
     padding-left: 1.5rem;
     padding-right: 1.5rem;
@@ -125,151 +160,153 @@ html.dark .madhubani-site-frame::before {
 }
 
 @media (min-width: 1024px) {
+  .madhubani-main,
+  .mithila-main-panel {
+    padding: 2rem 2rem 3rem;
+  }
   .site-container {
     padding-left: 2rem;
     padding-right: 2rem;
   }
 }
 
-/* ─── Header — painted bar ─── */
+/* ─── Header ─── */
 .madhubani-header {
-  background: var(--md-cream);
-  border-bottom: var(--md-frame);
-}
-
-.madhubani-header__bar {
-  border-bottom: 2px solid var(--md-line);
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  backdrop-filter: saturate(1.4) blur(12px);
+  border-bottom: 1px solid var(--hairline);
 }
 
 .madhubani-header__nav {
-  background: var(--md-paper);
-  border-bottom: 2px solid var(--md-line);
+  border-top: 1px solid var(--hairline);
 }
 
 .madhubani-nav-active,
 .mithila-nav-active {
-  color: var(--md-red) !important;
-  font-weight: 700;
-  background: linear-gradient(
-    to top,
-    rgba(196, 30, 58, 0.12),
-    transparent 70%
-  );
-  border-bottom: 3px solid var(--md-line);
-  box-shadow: inset 0 -2px 0 var(--md-yellow);
+  position: relative;
+  color: rgb(var(--brand-ink-rgb)) !important;
+  font-weight: 600;
 }
 
-html.dark .madhubani-nav-active,
-html.dark .mithila-nav-active {
-  color: #fdba74 !important;
+.madhubani-nav-active::after,
+.mithila-nav-active::after {
+  content: "";
+  position: absolute;
+  left: 0.625rem;
+  right: 0.625rem;
+  bottom: 0;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 9px);
 }
 
-/* ─── Painted panels (cards, widgets) ─── */
+/* ─── Breaking ticker ─── */
+.news-ticker {
+  background: var(--surface);
+  border-bottom: 1px solid var(--hairline);
+  color: var(--ink);
+}
+
+.news-ticker__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-right: 1.25rem;
+}
+
+.news-ticker__item::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgb(var(--brand-rgb));
+  opacity: 0.6;
+}
+
+/* Wide tracking tears the Devanagari shirorekha; kickers stay untracked */
+.tracking-wide,
+.tracking-wider,
+.tracking-widest,
+[class*="tracking-[0."] {
+  letter-spacing: 0 !important;
+}
+
+/* ─── Cards and widgets ─── */
 .madhubani-panel,
 .mithila-surface {
   position: relative;
-  background: var(--md-paper) !important;
-  border: var(--md-frame) !important;
-  border-radius: 0 !important;
-  box-shadow: var(--md-shadow);
-  padding: calc(10px + 0.75rem) 1rem 1rem;
-  overflow: hidden;
+  background: var(--surface) !important;
+  border: 1px solid var(--hairline) !important;
+  border-radius: var(--radius-card) !important;
+  box-shadow: var(--shadow-1);
+  padding: 1rem 1.125rem;
 }
 
-.madhubani-panel::before,
-.mithila-surface::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 8px;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--md-orange) 0 16px,
-    var(--md-yellow) 16px 32px,
-    var(--md-blue) 32px 48px,
-    var(--md-green) 48px 64px
-  );
-  border-bottom: 2px solid var(--md-line);
-  pointer-events: none;
+.card-lift {
+  transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out), border-color 200ms var(--ease-out);
 }
 
-/* No corner dot — avoids misalignment in widgets */
-.madhubani-panel::after,
-.mithila-surface::after {
-  display: none;
+.card-lift:hover,
+.card-lift:focus-within {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-2);
+  border-color: var(--hairline-strong) !important;
 }
 
-/* ─── Vision hero — home & culture ─── */
+/* ─── Vision statement ─── */
 .madhubani-vision-hero {
-  border: var(--md-frame);
-  box-shadow: var(--md-shadow);
-  background: var(--md-paper);
+  position: relative;
   overflow: hidden;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  background: var(--surface);
 }
 
 .madhubani-vision-hero__band {
   height: 8px;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--md-red) 0 20px,
-    var(--md-orange) 20px 40px,
-    var(--md-yellow) 40px 60px,
-    var(--md-green) 60px 80px,
-    var(--md-blue) 80px 100px
-  );
-  border-bottom: 2px solid var(--md-line);
+  color: rgb(var(--brand-rgb));
+  background-color: currentColor;
+  -webkit-mask-image: var(--motif-kachni);
+  mask-image: var(--motif-kachni);
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
 }
 
 .madhubani-vision-hero__body {
   position: relative;
   padding: 1.25rem 1.25rem 1.5rem;
-  background: linear-gradient(
-    145deg,
-    rgba(30, 74, 122, 0.08) 0%,
-    rgba(196, 30, 58, 0.06) 45%,
-    rgba(232, 163, 23, 0.08) 100%
-  );
-}
-
-html.dark .madhubani-vision-hero__body {
-  background: linear-gradient(
-    145deg,
-    rgba(30, 74, 122, 0.25) 0%,
-    rgba(127, 29, 29, 0.2) 50%,
-    rgba(120, 53, 15, 0.15) 100%
-  );
 }
 
 .madhubani-vision-hero__motif {
   position: absolute;
-  right: 0.75rem;
-  top: 0.75rem;
-  width: 72px;
-  height: 72px;
-  opacity: 0.35;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Ccircle cx='36' cy='28' r='12' fill='%23E8A317' stroke='%23141414' stroke-width='1.5'/%3E%3Cpath d='M36 10v6M36 42v6M18 28h6M48 28h6' stroke='%23141414' stroke-width='1.2'/%3E%3Cpath d='M12 52 Q24 44 36 48 T60 52' fill='none' stroke='%232D6A4F' stroke-width='2'/%3E%3Cpath d='M16 58 Q28 52 36 54 T56 58' fill='none' stroke='%231E4A7A' stroke-width='1.5'/%3E%3C/svg%3E")
-    no-repeat center;
+  right: -1.5rem;
+  top: -1.5rem;
+  width: 9rem;
+  height: 9rem;
+  color: rgb(var(--brand-rgb));
+  background-color: currentColor;
+  -webkit-mask-image: var(--motif-coil);
+  mask-image: var(--motif-coil);
+  -webkit-mask-size: 32px 32px;
+  mask-size: 32px 32px;
+  opacity: 0.12;
+  border-radius: 50%;
   pointer-events: none;
 }
 
 .madhubani-vision-hero__title {
-  font-size: 1.35rem;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.375rem;
   font-weight: 700;
-  line-height: 1.3;
-  color: var(--md-blue);
-}
-
-html.dark .madhubani-vision-hero__title {
-  color: #fcd34d;
+  line-height: 1.35;
+  color: var(--ink);
 }
 
 .madhubani-vision-hero__text {
   margin-top: 0.625rem;
-  font-size: 0.875rem;
-  line-height: 1.6;
-  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--ink-muted);
   max-width: 42rem;
 }
 
@@ -283,47 +320,45 @@ html.dark .madhubani-vision-hero__title {
 }
 
 .madhubani-vision-pillars li {
-  font-size: 0.6875rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 0.35rem 0.75rem;
-  border: 2px solid var(--md-line);
-  background: var(--md-cream);
-  color: var(--md-blue);
-  box-shadow: 2px 2px 0 var(--md-line);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.3rem 0.75rem;
+  border-radius: 9999px;
+  border: 1px solid var(--hairline);
+  background: var(--surface-2);
+  color: var(--ink);
 }
 
-html.dark .madhubani-vision-pillars li {
-  color: #fde68a;
-}
-
-.madhubani-vision-pillars li:nth-child(2) {
-  background: rgba(234, 88, 12, 0.15);
-  color: var(--md-orange);
-}
-
-.madhubani-vision-pillars li:nth-child(3) {
-  background: rgba(45, 106, 79, 0.12);
-  color: var(--md-green);
-}
-
-/* ─── Section headings ─── */
+/* ─── Section headings — running stitch underline ─── */
 .madhubani-section-title,
 .mithila-section-heading__text {
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: var(--md-blue);
-  padding-bottom: 0.25rem;
-  border-bottom: 3px solid var(--md-line);
-  box-shadow: inset 0 -4px 0 var(--md-yellow);
+  position: relative;
   display: inline-block;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+  padding-bottom: 0.5rem;
 }
 
-html.dark .madhubani-section-title,
-html.dark .mithila-section-heading__text {
-  color: #fcd34d;
+.madhubani-section-title::after,
+.mithila-section-heading__text::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 2.5rem;
+  height: 2px;
+  color: rgb(var(--brand-rgb));
+  background: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 10px);
+  transition: width 220ms var(--ease-out);
+}
+
+section:hover > * > .madhubani-section-title::after,
+section:focus-within > * > .madhubani-section-title::after,
+.mithila-section-heading:hover .mithila-section-heading__text::after {
+  width: 100%;
 }
 
 .mithila-section-heading {
@@ -334,174 +369,126 @@ html.dark .mithila-section-heading__text {
   display: none;
 }
 
-/* ─── Buttons — painted fill ─── */
-.madhubani-wall .btn-brand {
-  border: 2px solid var(--md-line);
-  box-shadow: 3px 3px 0 var(--md-line);
-  border-radius: 0;
-  font-weight: 700;
+/* ─── Lead story field ─── */
+.bg-hero-mithila {
+  border-radius: 18px !important;
+  box-shadow: var(--shadow-2) !important;
 }
 
-.madhubani-wall .btn-brand:hover {
-  transform: translate(1px, 1px);
-  box-shadow: 2px 2px 0 var(--md-line);
-}
-
-.madhubani-wall .btn-brand-outline {
-  border: 2px solid var(--md-line);
-  box-shadow: 3px 3px 0 var(--md-line);
-  border-radius: 0;
-}
-
-/* ─── Hero news banner ─── */
-.madhubani-wall .bg-hero-mithila {
-  border: var(--md-frame);
-  box-shadow: var(--md-shadow);
-  border-radius: 0 !important;
-}
-
-/* ─── Footer ─── */
+/* ─── Footer — ink field with a Manjusha-style wave ─── */
 .madhubani-footer {
-  border-top: var(--md-frame);
-  background: var(--md-orange-deep);
-  color: #fff7ed;
+  background: #1c1814;
+  color: #e9e1d6;
+}
+
+html.dark .madhubani-footer {
+  background: #0e0c0a;
+  border-top: 1px solid var(--hairline);
 }
 
 .madhubani-footer .madhubani-stripe {
-  border-bottom: none;
+  height: 12px;
+  background-color: var(--haldi);
+  opacity: 0.7;
+  -webkit-mask-image: var(--motif-wave);
+  mask-image: var(--motif-wave);
+  -webkit-mask-size: 32px 12px;
+  mask-size: 32px 12px;
+}
+
+.madhubani-footer__heading {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #f2c14e;
 }
 
 /* ─── Digital Museum ─── */
 .museum-hero__body {
-  background: linear-gradient(
-    145deg,
-    rgba(30, 74, 122, 0.12) 0%,
-    rgba(120, 53, 15, 0.08) 40%,
-    rgba(196, 30, 58, 0.06) 100%
-  );
+  background: linear-gradient(145deg, rgb(var(--secondary-rgb) / 0.08), rgb(var(--brand-rgb) / 0.05));
 }
 
 html.dark .museum-hero__body {
-  background: linear-gradient(
-    145deg,
-    rgba(30, 74, 122, 0.3) 0%,
-    rgba(120, 53, 15, 0.22) 50%,
-    rgba(127, 29, 29, 0.18) 100%
-  );
+  background: linear-gradient(145deg, rgb(var(--secondary-rgb) / 0.2), rgb(var(--brand-rgb) / 0.12));
 }
 
 .museum-exhibit-card {
   padding: 0;
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
+  transition: box-shadow 200ms var(--ease-out), transform 200ms var(--ease-out);
 }
 
 .museum-exhibit-card:hover {
-  box-shadow: 0 12px 28px rgba(28, 25, 23, 0.12);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-2);
 }
 
 .museum-exhibit-card--featured {
-  border-color: rgba(196, 30, 58, 0.35);
-  background: linear-gradient(
-    160deg,
-    rgba(253, 246, 227, 0.95) 0%,
-    rgba(255, 255, 255, 0.98) 100%
-  );
-}
-
-html.dark .museum-exhibit-card--featured {
-  background: linear-gradient(
-    160deg,
-    rgba(41, 37, 36, 0.95) 0%,
-    rgba(28, 25, 23, 0.98) 100%
-  );
-  border-color: rgba(251, 191, 36, 0.25);
+  border-color: rgb(var(--brand-rgb) / 0.35) !important;
 }
 
 .museum-gallery-pill {
   display: inline-block;
   border-radius: 9999px;
-  border: 1px solid rgba(120, 53, 15, 0.25);
-  background: rgba(253, 246, 227, 0.8);
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface-2);
   padding: 0.125rem 0.5rem;
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--md-earth);
+  color: rgb(var(--earth-rgb));
 }
 
 html.dark .museum-gallery-pill {
-  border-color: rgba(251, 191, 36, 0.25);
-  background: rgba(41, 37, 36, 0.8);
-  color: #fcd34d;
+  color: var(--haldi);
 }
 
 .museum-filter-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
+  min-height: 2.25rem;
   border-radius: 9999px;
-  border: 2px solid var(--md-line);
-  background: var(--md-paper);
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface);
   padding: 0.375rem 0.875rem;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--color-text);
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  color: var(--ink);
+  transition: background 150ms, border-color 150ms, color 150ms;
 }
 
 .museum-filter-pill:hover {
-  border-color: var(--md-blue);
+  border-color: rgb(var(--brand-rgb) / 0.6);
 }
 
 .museum-filter-pill--active {
-  border-color: var(--md-red);
-  background: var(--md-red);
+  border-color: rgb(var(--brand-rgb));
+  background: rgb(var(--brand-rgb));
   color: #fff;
 }
 
-html.dark .museum-filter-pill--active {
-  background: #b91c1c;
-  border-color: #fca5a5;
-}
-
-.museum-trail-card {
-  padding: 1.25rem;
-}
-
 .museum-trail-stop-num {
-  border: 2px solid var(--md-line);
-  background: var(--md-yellow);
-  color: var(--md-line);
+  border: 1px solid var(--hairline-strong);
+  background: var(--haldi);
+  color: #1c1814;
 }
 
 .museum-exhibit-story {
-  border-top: 1px dashed rgba(120, 53, 15, 0.25);
+  border-top: 1px dashed var(--hairline-strong);
   padding-top: 0.75rem;
-}
-
-html.dark .museum-exhibit-story {
-  border-top-color: rgba(251, 191, 36, 0.2);
 }
 
 .museum-image-credit {
   padding: 0.35rem 0.5rem;
   font-size: 10px;
-  color: var(--color-text-muted);
-  background: rgba(0, 0, 0, 0.03);
-}
-
-html.dark .museum-image-credit {
-  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink-muted);
+  background: var(--surface-2);
 }
 
 .museum-hero-collage {
-  background: var(--md-paper);
-  border-left: var(--md-frame);
-}
-
-html.dark .museum-hero-collage {
-  border-left-color: rgba(251, 191, 36, 0.15);
+  background: var(--surface);
+  border-left: 1px solid var(--hairline);
 }
 
 .museum-skip-link {
@@ -509,10 +496,10 @@ html.dark .museum-hero-collage {
   left: -9999px;
   z-index: 100;
   padding: 0.5rem 1rem;
-  background: var(--md-red);
+  background: rgb(var(--brand-rgb));
   color: #fff;
   font-weight: 600;
-  border-radius: 0.25rem;
+  border-radius: var(--radius-control);
 }
 
 .museum-skip-link:focus {
@@ -522,10 +509,9 @@ html.dark .museum-hero-collage {
 
 .museum-journey {
   padding: 1.25rem;
-  border: var(--md-frame);
-  border-radius: 0;
-  background: var(--md-paper);
-  box-shadow: var(--md-shadow);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  background: var(--surface);
 }
 
 .museum-trail-card {
@@ -536,75 +522,105 @@ html.dark .museum-hero-collage {
 .header-control {
   display: inline-flex;
   align-items: center;
-  min-height: 2.25rem;
-  border-radius: 0.375rem;
-  border: 2px solid #141414;
-  background: #fff;
-  color: #141414;
-  box-shadow: 2px 2px 0 #141414;
+  justify-content: center;
+  min-height: 2.5rem;
+  min-width: 2.5rem;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  color: var(--ink);
   font-size: 0.875rem;
-  transition: background-color 120ms ease;
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
 }
+
 .header-control:hover {
-  background: rgb(var(--brand-rgb) / 0.08);
+  border-color: var(--hairline-strong);
+  background: var(--surface-2);
 }
-html.dark .header-control {
-  border-color: #a8a29e;
-  background: #292524;
-  color: #f5f5f4;
-  box-shadow: 2px 2px 0 #0c0a09;
-}
+
 .header-link {
   white-space: nowrap;
   font-size: 0.875rem;
   font-weight: 600;
-  color: #44403c;
+  color: var(--ink-muted);
 }
+
 .header-link:hover {
-  color: rgb(var(--brand-rgb));
+  color: rgb(var(--brand-ink-rgb));
 }
-html.dark .header-link {
-  color: #e7e5e4;
-}
+
 .header-popover {
   position: absolute;
   z-index: 60;
   margin-top: 0.5rem;
-  border-radius: 0.5rem;
-  border: 2px solid #141414;
-  background: #fff;
-  color: #141414;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  color: var(--ink);
   font-size: 0.875rem;
-  box-shadow: 4px 4px 0 #141414;
+  box-shadow: var(--shadow-2);
 }
-html.dark .header-popover {
-  border-color: #a8a29e;
-  background: #1c1917;
-  color: #f5f5f4;
-}
+
 .header-pill {
+  display: inline-flex;
+  align-items: center;
   flex-shrink: 0;
+  min-height: 2rem;
   white-space: nowrap;
   border-radius: 9999px;
-  border: 2px solid #141414;
-  background: #fff;
+  border: 1px solid var(--hairline);
+  background: var(--surface);
   padding: 0.125rem 0.75rem;
   font-size: 0.875rem;
-  font-weight: 700;
-  color: #141414;
+  font-weight: 600;
+  color: var(--ink);
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
 }
+
+.header-pill:hover {
+  border-color: var(--hairline-strong);
+}
+
 .header-pill.is-active {
+  border-color: transparent;
   background: rgb(var(--brand-rgb));
   color: #fff;
 }
-html.dark .header-pill:not(.is-active) {
-  border-color: #a8a29e;
-  background: #292524;
-  color: #f5f5f4;
+
+.header-segmented {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--hairline);
+  background: var(--surface);
 }
+
+.header-segmented__option {
+  min-height: 2.125rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: calc(var(--radius-control) - 3px);
+  font-weight: 600;
+  color: var(--ink-muted);
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+}
+
+.header-segmented__option:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.header-segmented__option.is-active {
+  background: rgb(var(--brand-rgb));
+  color: #fff;
+}
+
 .header-nav-scroll {
   scrollbar-width: none;
 }
+
 .header-nav-scroll::-webkit-scrollbar {
   display: none;
 }
@@ -613,5 +629,17 @@ html.dark .header-pill:not(.is-active) {
   select.input-brand {
     width: 100%;
     min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-lift,
+  .museum-exhibit-card,
+  .madhubani-section-title::after {
+    transition: none;
+  }
+  .card-lift:hover,
+  .museum-exhibit-card:hover {
+    transform: none;
   }
 }

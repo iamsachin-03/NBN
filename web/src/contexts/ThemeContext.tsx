@@ -51,13 +51,11 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>("light");
-  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const initial = readInitialTheme();
     setThemeState(initial);
     applyColorTheme(initial);
-    setReady(true);
   }, []);
 
   const setTheme = useCallback((next: Theme) => {
@@ -85,11 +83,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo(
     () => ({
-      theme: ready ? theme : readInitialTheme(),
+      theme,
       setTheme,
       toggleTheme,
     }),
-    [theme, setTheme, toggleTheme, ready]
+    [theme, setTheme, toggleTheme]
   );
 
   return (
