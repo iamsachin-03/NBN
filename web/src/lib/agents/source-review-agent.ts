@@ -149,14 +149,14 @@ export function reviewIngest(
   } else if (isGov) {
     decision = score >= AUTO_OFFICIAL ? "AUTO_APPROVED" : score >= 0.55 ? "NEEDS_HUMAN" : "REJECTED";
     if (decision === "NEEDS_HUMAN") holdReason = `Official source but confidence ${score.toFixed(2)}`;
-  } else if (sensitive.length > 0) {
-    decision = score >= QUEUE_FLOOR ? "NEEDS_HUMAN" : "REJECTED";
-    holdReason = `Sensitive: ${sensitive.map((t) => TOPIC_LABEL[t]).join(", ")}`;
-  } else if (isHistorySource && isHistoryHeritageRelevant(text) && relevance.score >= 0.08 && score >= 0.48) {
+  } else if (isHistorySource && isHistoryHeritageRelevant(text) && relevance.score >= 0.08 && score >= 0.48 && sensitive.length === 0) {
     decision = "AUTO_APPROVED";
   } else if (!fullText) {
     decision = "HELD";
     holdReason = "Headline only — kept to corroborate full-text reports";
+  } else if (sensitive.length > 0) {
+    decision = score >= QUEUE_FLOOR ? "NEEDS_HUMAN" : "REJECTED";
+    holdReason = `Sensitive: ${sensitive.map((t) => TOPIC_LABEL[t]).join(", ")}`;
   } else if (corroborators > 0 && score >= AUTO_CORROBORATED) {
     decision = "AUTO_APPROVED";
   } else if (publisher.reliability >= AUTO_SINGLE_RELIABILITY && score >= AUTO_SINGLE) {
