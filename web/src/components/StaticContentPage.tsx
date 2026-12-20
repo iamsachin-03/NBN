@@ -9,8 +9,8 @@ function ContentSections({ content }: { content: StaticPageContent }) {
     <div className="space-y-8">
       {content.sections.map((section) => (
         <section key={section.heading}>
-          <h2 className="text-lg font-bold text-gray-900 dark:text-stone-100">{section.heading}</h2>
-          <div className="mt-3 space-y-3 text-sm leading-relaxed text-gray-700">
+          <h2 className="font-display text-xl font-bold text-ink">{section.heading}</h2>
+          <div className="mt-3 space-y-4 text-[1.0625rem] leading-[1.8] text-ink">
             {section.paragraphs.map((para, i) => (
               <p key={i}>{para}</p>
             ))}
@@ -30,15 +30,15 @@ export function StaticContentPage({
   const content = t.pages[page];
 
   return (
-    <article className="mx-auto max-w-3xl space-y-8">
-      <header className="space-y-2 border-b border-mithila-gold/20 pb-6 dark:border-stone-700">
-        <h1 className="font-display text-2xl font-bold text-gray-900 dark:text-stone-100 md:text-3xl">
+    <article className="mx-auto max-w-[44rem] space-y-8">
+      <header className="space-y-2 border-b border-hairline pb-6">
+        <h1 className="font-display text-3xl font-extrabold leading-tight text-ink md:text-4xl">
           {content.title}
         </h1>
         {content.subtitle && (
-          <p className="text-sm text-stone-600">{content.subtitle}</p>
+          <p className="text-lg text-ink-muted">{content.subtitle}</p>
         )}
-        <p className="text-xs text-stone-500">
+        <p className="text-xs text-ink-muted">
           {t.pages.lastUpdatedLabel}: {content.lastUpdated}
         </p>
       </header>
@@ -52,15 +52,15 @@ export function ContactPageContent() {
   const content = t.pages.contact as ContactPageContent;
 
   return (
-    <article className="mx-auto max-w-3xl space-y-8">
-      <header className="space-y-2 border-b border-mithila-gold/20 pb-6 dark:border-stone-700">
-        <h1 className="font-display text-2xl font-bold text-gray-900 dark:text-stone-100 md:text-3xl">
+    <article className="mx-auto max-w-[44rem] space-y-8">
+      <header className="space-y-2 border-b border-hairline pb-6">
+        <h1 className="font-display text-3xl font-extrabold leading-tight text-ink md:text-4xl">
           {content.title}
         </h1>
         {content.subtitle && (
-          <p className="text-sm text-stone-600">{content.subtitle}</p>
+          <p className="text-lg text-ink-muted">{content.subtitle}</p>
         )}
-        <p className="text-xs text-stone-500">
+        <p className="text-xs text-ink-muted">
           {t.pages.lastUpdatedLabel}: {content.lastUpdated}
         </p>
       </header>

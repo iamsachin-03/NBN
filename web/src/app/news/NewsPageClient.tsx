@@ -4,11 +4,11 @@ import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { NewsCard } from "@/components/NewsCard";
 import { ContentFeedMeta } from "@/components/ContentFeedMeta";
-import { SponsoredAd } from "@/components/SidebarWidgets";
 import { EmptyState } from "@/components/EmptyState";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useExperience } from "@/contexts/ExperienceContext";
 import { RegionFilterBar } from "@/components/regions/RegionFilterBar";
+import { localizedCategory } from "@/lib/i18n-content";
 import { NEWS_CATEGORIES } from "@/lib/constants";
 import type { District, NewsArticle, NewsCategory } from "@/lib/types";
 
@@ -23,7 +23,7 @@ export function NewsPageClient({
   lockedDistrict?: District;
   pageBanner?: string;
 }) {
-  const { t, f } = useLocale();
+  const { t, f, locale } = useLocale();
   const { audience } = useExperience();
   const searchParams = useSearchParams();
   const district = lockedDistrict ?? searchParams.get("district");
@@ -110,30 +110,20 @@ export function NewsPageClient({
           >
             <option value="all">{t.common.allCategories}</option>
             {NEWS_CATEGORIES.map((c) => (
-              <option key={c} value={c}>{c}</option>
+              <option key={c} value={c}>{localizedCategory(c, locale)}</option>
             ))}
           </select>
         )}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-4 lg:col-span-2">
-          {loading && (
-            <p className="text-center text-sm text-gray-500">Loading…</p>
-          )}
-          {articles.map((article) => (
-            <div key={article.id}>
-              <NewsCard article={article} />
-            </div>
-          ))}
-          {!loading && articles.length === 0 && (
-            <EmptyState icon="🔎" title={f.empty.noMatchTitle} body={f.empty.noMatchBody} />
-          )}
-        </div>
-        <aside>
-          <SponsoredAd />
-        </aside>
+      <div aria-busy={loading} className={`grid gap-4 md:grid-cols-2 ${loading ? "opacity-60" : ""}`}>
+        {articles.map((article) => (
+          <NewsCard key={article.id} article={article} />
+        ))}
       </div>
+      {!loading && articles.length === 0 && (
+        <EmptyState icon="🔎" title={f.empty.noMatchTitle} body={f.empty.noMatchBody} />
+      )}
     </div>
   );
 }

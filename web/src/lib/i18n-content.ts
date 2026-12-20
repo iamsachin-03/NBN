@@ -5,22 +5,28 @@ import { NEWS_DESK, NEWS_DESK_HINDI } from "@/lib/brand";
 import { districtLabel } from "@/lib/geo";
 
 const MIN_EXCERPT_WORDS = 6;
+const FEED_SLUG_PREFIX = /^[A-Za-z][A-Za-z0-9 &'-]{2,80}:\s+(?=[\u0900-\u097F])/;
 
 export function localizedArticleTitle(article: NewsArticle, locale: Locale): string {
   if (locale === "hi" && article.titleHindi) return article.titleHindi;
   return article.title;
 }
 
+/** Drops the English slug some Hindi feeds put before the dateline ("Katihar Social Audit: कटिहार…"). */
+export function stripFeedSlug(text: string): string {
+  return text.replace(FEED_SLUG_PREFIX, "");
+}
+
 /** Feed excerpts are often a slug plus district ("Katihar Social Audit: कटिहार.") or the headline again. */
 export function isUsefulExcerpt(excerpt: string | null | undefined, title: string): boolean {
-  const text = excerpt?.trim() ?? "";
+  const text = stripFeedSlug(excerpt?.trim() ?? "");
   if (text.split(/\s+/).length < MIN_EXCERPT_WORDS) return false;
   return !text.startsWith(title.trim().slice(0, 40));
 }
 
 export function localizedArticleExcerpt(article: NewsArticle, locale: Locale): string {
   const excerpt = locale === "hi" && article.excerptHindi ? article.excerptHindi : article.excerpt;
-  return isUsefulExcerpt(excerpt, localizedArticleTitle(article, locale)) ? excerpt : "";
+  return isUsefulExcerpt(excerpt, localizedArticleTitle(article, locale)) ? stripFeedSlug(excerpt.trim()) : "";
 }
 
 export function localizedDistrict(name: string, locale: Locale): string {

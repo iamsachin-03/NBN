@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useLocale } from "@/contexts/LocaleContext";
-import { SITE_NAME } from "@/lib/brand";
 import { COMPANY_PAGES } from "@/lib/site-nav";
 import { DIVISIONS, districtHref, districtsOfDivision, divisionHref } from "@/lib/geo";
 import { MithilaLogo } from "./mithila/MithilaLogo";
@@ -39,13 +38,11 @@ export function Footer() {
     <footer className="madhubani-footer mt-0">
       <div className="madhubani-stripe" aria-hidden />
       <div className="site-container py-10">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
-          <div className="lg:col-span-1">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-5">
+          <div className="col-span-2 lg:col-span-1">
             <div className="flex items-center gap-2">
-              <div className="shrink-0 rounded shadow-sm">
-                <MithilaLogo size={32} />
-              </div>
-              <span className="font-bold text-white">{SITE_NAME}</span>
+              <MithilaLogo size={32} className="shrink-0" />
+              <span className="font-display font-bold text-white">{t.header.brand}</span>
             </div>
             <p className="mt-3 text-sm text-stone-300">{t.footer.about}</p>
           </div>
@@ -85,15 +82,15 @@ export function Footer() {
             </ul>
           </div>
 
-          <div>
+          <div className="col-span-2 sm:col-span-1">
             <h3 className="madhubani-footer__heading">{t.footer.districts}</h3>
-            <ul className="mt-2 space-y-2 text-sm text-stone-300">
+            <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm text-stone-300 sm:block sm:space-y-2">
               {DIVISIONS.map((div) => (
                 <li key={div.id}>
                   <Link href={divisionHref(div.id)} className="font-semibold text-stone-100 hover:text-amber-200">
                     {hindi ? div.nameHi : div.name}
                   </Link>
-                  <span className="block text-xs leading-relaxed">
+                  <span className="hidden text-xs leading-relaxed sm:block">
                     {districtsOfDivision(div.id).map((d, i) => (
                       <span key={d.slug}>
                         {i > 0 && " · "}
