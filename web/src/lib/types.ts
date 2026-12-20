@@ -56,6 +56,7 @@ export interface NewsArticle {
 
 export interface TopStoryCard {
   id: string;
+  slug?: string;
   category: string;
   title: string;
   titleHindi?: string;
