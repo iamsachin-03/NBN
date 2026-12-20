@@ -45,6 +45,16 @@ describe("reviewIngest", () => {
     expect(offList.decision).not.toBe("AUTO_APPROVED");
   });
 
+  it("still sends an official release about a minor or sexual violence to an editor", () => {
+    const result = reviewIngest(source(), {
+      rawUrl: "https://state.bihar.gov.in/prdbihar/pr-77",
+      rawTitle: "Supaul police arrest accused in POCSO case involving a minor",
+      rawBody: `${LONG_BODY} Police in Supaul registered a POCSO case and arrested the accused.`,
+    });
+    expect(result.decision).toBe("NEEDS_HUMAN");
+    expect(result.holdReason).toMatch(/victim/);
+  });
+
   it("rejects spam", () => {
     const result = reviewIngest(source({ trustLevel: "UNVERIFIED", type: "NEWS_AGENCY", domainAllowlist: [] }), {
       rawUrl: "https://spam.example/win",

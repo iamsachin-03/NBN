@@ -7,7 +7,7 @@ import {
   UNKNOWN_DISTRICT,
 } from "@/lib/agents/north-bihar";
 import { lookupPublisher } from "@/lib/newsroom/publishers";
-import { detectSensitive, TOPIC_LABEL, type SensitiveTopic } from "@/lib/newsroom/sensitivity";
+import { detectSensitive, needsEditorEvenIfOfficial, TOPIC_LABEL, type SensitiveTopic } from "@/lib/newsroom/sensitivity";
 import { hasSubstantiveBody } from "@/lib/newsroom/text";
 
 export type ReviewFactor = { label: string; delta: number };
@@ -143,6 +143,9 @@ export function reviewIngest(
     decision = score >= 0.45 ? "NEEDS_HUMAN" : "REJECTED";
     holdReason = "Correspondent report — always edited";
     priority += 15;
+  } else if (isGov && needsEditorEvenIfOfficial(sensitive)) {
+    decision = score >= 0.55 ? "NEEDS_HUMAN" : "REJECTED";
+    holdReason = `Official release on ${sensitive.map((t) => TOPIC_LABEL[t]).join(", ")} — check no victim is identifiable`;
   } else if (isGov) {
     decision = score >= AUTO_OFFICIAL ? "AUTO_APPROVED" : score >= 0.55 ? "NEEDS_HUMAN" : "REJECTED";
     if (decision === "NEEDS_HUMAN") holdReason = `Official source but confidence ${score.toFixed(2)}`;

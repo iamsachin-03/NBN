@@ -27,6 +27,13 @@ export const TOPIC_LABEL: Record<SensitiveTopic, string> = {
   "health-claim": "health claims",
 };
 
+/** Victim-identity topics (POCSO, IPC 228A): an editor checks even official releases before they run. */
+const ALWAYS_EDITED: readonly SensitiveTopic[] = ["sexual-violence", "minors"];
+
+export function needsEditorEvenIfOfficial(topics: readonly SensitiveTopic[]): boolean {
+  return topics.some((t) => ALWAYS_EDITED.includes(t));
+}
+
 export function detectSensitive(text: string): SensitiveTopic[] {
   return TOPICS.filter(([, pattern]) => pattern.test(text)).map(([topic]) => topic);
 }

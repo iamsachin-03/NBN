@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db/prisma";
 import { invalidateArticleCache } from "@/lib/cache/articles";
 import { reviewIngest, slugify } from "@/lib/agents/source-review-agent";
+import { needsEditorEvenIfOfficial } from "@/lib/newsroom/sensitivity";
 import { inferDistrict, isCorrespondentIngest, resolveArticleCategory } from "@/lib/agents/north-bihar";
 import { loadActiveRules, pickRule } from "@/lib/automation/rules";
 import { defaultArticleExpiry } from "@/lib/content-retention";
@@ -73,7 +74,10 @@ export async function processReviewQueue(): Promise<{
       ruleHits++;
       const ruled = rule.action === "AUTO_PUBLISH" ? "AUTO_APPROVED" : rule.action === "QUEUE" ? "NEEDS_HUMAN" : "REJECTED";
       // Correspondent reports and sensitive stories always need an editor, whatever the rule says.
-      const protectedItem = fromCorrespondent || (result.sensitive.length > 0 && ingest.source.trustLevel !== "TIER_1_GOV");
+      const protectedItem =
+        fromCorrespondent ||
+        needsEditorEvenIfOfficial(result.sensitive) ||
+        (result.sensitive.length > 0 && ingest.source.trustLevel !== "TIER_1_GOV");
       result.decision = protectedItem && ruled === "AUTO_APPROVED" ? "NEEDS_HUMAN" : ruled;
       if (result.decision === "NEEDS_HUMAN" && !result.holdReason) result.holdReason = `Rule "${rule.name}"`;
       result.notes.push(`Rule "${rule.name}" → ${result.decision}`);
@@ -237,7 +241,7 @@ async function publishIngest(ingest: ApprovedIngest): Promise<boolean> {
   // Official releases and our own correspondents run in full; outlets' reporting runs as our brief plus a link.
   const ownText = official || Boolean(draft);
   const brief = buildBrief(ingest.rawTitle, ingest.rawBody);
-  const body = ownText ? ingest.rawBody : brief;
+  const body = ownText ? ingest.rawBody : brief || ingest.rawBody || ingest.rawTitle;
   const excerpt = excerptOf(ownText ? ingest.rawBody : brief, ingest.rawBody || ingest.rawTitle);
 
   const article = await prisma.$transaction(async (tx) => {
