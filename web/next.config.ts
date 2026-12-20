@@ -22,6 +22,7 @@ const nextConfig: NextConfig = {
     return HERITAGE_REDIRECTS;
   },
   reactStrictMode: true,
+  devIndicators: false,
   allowedDevOrigins: process.env.ALLOWED_DEV_ORIGINS?.split(",").filter(Boolean),
   outputFileTracingRoot: path.join(__dirname),
   images: {

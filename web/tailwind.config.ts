@@ -30,7 +30,7 @@ const config: Config = {
         paper: "var(--paper)",
         surface: { DEFAULT: "var(--surface)", 2: "var(--surface-2)" },
         ink: { DEFAULT: "var(--ink)", muted: "var(--ink-muted)" },
-        hairline: "var(--hairline)",
+        hairline: { DEFAULT: "var(--hairline)", strong: "var(--hairline-strong)" },
       },
       fontFamily: {
         display: ["var(--font-display)", "Georgia", "serif"],

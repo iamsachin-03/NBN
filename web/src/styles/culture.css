@@ -18,10 +18,10 @@
 .culture-hero__body { position: absolute; inset-inline: 0; bottom: 0; z-index: 2; padding: clamp(1.25rem, 4vw, 3rem); color: #fff; }
 .culture-hero__body h1 { text-shadow: 0 2px 16px rgb(0 0 0 / 0.5); }
 
-.culture-reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.js .culture-reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
 .culture-reveal.is-visible { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
-  .culture-reveal { opacity: 1; transform: none; transition: none; }
+  .js .culture-reveal { opacity: 1; transform: none; transition: none; }
 }
 html[data-audience="elder"] .culture-reveal { opacity: 1; transform: none; }
 
